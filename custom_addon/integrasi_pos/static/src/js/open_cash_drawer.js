@@ -89,29 +89,26 @@ patch(Order.prototype, {
 });
 
 // ========== LOAD CONFIG ==========
+// Hanya layanan hardware lokal (cash drawer, pole display, printer).
+// Tidak ada koneksi ke server MC: coupon divalidasi Odoo dari database sendiri.
+const DEFAULT_CONFIG = {
+    services: {
+        drawerService: "http://localhost:3001",
+        poleDisplay: "ws://localhost:8765",
+        printService: "http://localhost:3001"
+    },
+    environment: "production"
+};
 let CONFIG = null;
 
 async function loadConfig() {
     if (CONFIG) return CONFIG;
-    
+
     try {
         const response = await fetch('/integrasi_pos/static/src/config/config.json');
         if (!response.ok) {
             console.error("❌ Failed to load config.json");
-            CONFIG = {
-                api: {
-                    baseURL: "http://116.254.101.240:8069/",
-                    authorization: "1d4f5cd1f1eaf7d7e7bc6e080462fadc68d2a6fd72edf919b696afc45eb9bcb0",
-                    timeout: 10000,
-                    serverName: "MC"
-                },
-                services: {
-                    drawerService: "http://localhost:3001",
-                    poleDisplay: "ws://localhost:8765",
-                    printService: "http://localhost:3001"
-                },
-                environment: "production"
-            };
+            CONFIG = DEFAULT_CONFIG;
             return CONFIG;
         }
         CONFIG = await response.json();
@@ -119,20 +116,7 @@ async function loadConfig() {
         return CONFIG;
     } catch (error) {
         console.error("❌ Error loading config:", error);
-        CONFIG = {
-            api: {
-                baseURL: "http://116.254.101.240:8069/",
-                authorization: "1d4f5cd1f1eaf7d7e7bc6e080462fadc68d2a6fd72edf919b696afc45eb9bcb0",
-                timeout: 10000,
-                serverName: "MC"
-            },
-            services: {
-                drawerService: "http://localhost:3001",
-                poleDisplay: "ws://localhost:8765",
-                printService: "http://localhost:3001"
-            },
-            environment: "production"
-        };
+        CONFIG = DEFAULT_CONFIG;
         return CONFIG;
     }
 }
@@ -228,184 +212,6 @@ async function sendToPoleDisplay(line1, line2) {
     });
 }
 
-// ========== API HELPER FUNCTIONS ==========
-// Gabung base URL + path tanpa double slash (base URL dari config / vit_config_url
-// kadang diakhiri "/", menghasilkan "...:8069//api/...").
-function joinURL(base, path) {
-    return `${String(base || "").replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
-}
-
-async function fetchMasterServerURL() {
-    try {
-        const config = await loadConfig();
-        console.log("🔍 Fetching Master Server URL for MC...");
-        
-        const apiURL = joinURL(config.api.baseURL, `api/master_server/?vit_config_server_name=${config.api.serverName}`);
-        
-        const response = await fetch(apiURL, {
-            method: 'GET',
-            headers: {
-                'Authorization': config.api.authorization,
-                'Content-Type': 'application/json'
-            },
-            signal: AbortSignal.timeout(config.api.timeout)
-        });
-
-        if (!response.ok) {
-            console.error("❌ Failed to fetch master server:", response.status);
-            return null;
-        }
-
-        const data = await response.json();
-        
-        if (data.status === 'Success' && data.data && data.data.length > 0) {
-            const serverURL = data.data[0].vit_config_url;
-            console.log("✅ Master Server URL found:", serverURL);
-            return serverURL;
-        } else {
-            console.error("❌ Master Server MC not found in response");
-            return null;
-        }
-    } catch (error) {
-        console.error("❌ Error fetching master server URL:", error);
-        return null;
-    }
-}
-
-async function checkCouponIsUsed(baseURL, couponCode) {
-    try {
-        const config = await loadConfig();
-        console.log(`🔍 Checking coupon is_used status: ${couponCode}`);
-        
-        const apiURL = joinURL(baseURL, `api/master_coupon/?code=${encodeURIComponent(couponCode)}`);
-        
-        const response = await fetch(apiURL, {
-            method: 'GET',
-            headers: {
-                'Authorization': config.api.authorization,
-                'Content-Type': 'application/json'
-            },
-            signal: AbortSignal.timeout(config.api.timeout)
-        });
-
-        if (!response.ok) {
-            console.error("❌ API request failed:", response.status);
-            return {
-                success: false,
-                isUsed: false,
-                couponData: null,
-                error: `API error: ${response.status}`
-            };
-        }
-
-        const data = await response.json();
-        
-        if (data.status === 'Success' && data.data && data.data.length > 0) {
-            const couponData = data.data[0];
-            console.log("✅ Coupon found:", {
-                id: couponData.id,
-                code: couponData.code,
-                is_used: couponData.is_used
-            });
-            
-            return {
-                success: true,
-                isUsed: couponData.is_used || false,
-                couponData: couponData,
-                error: null
-            };
-        } else {
-            console.warn("⚠️ Coupon not found in external system:", couponCode);
-            return {
-                success: true,
-                isUsed: false,
-                couponData: null,
-                error: null
-            };
-        }
-    } catch (error) {
-        console.error("❌ Error checking coupon:", error);
-        return {
-            success: false,
-            isUsed: false,
-            couponData: null,
-            error: error.message
-        };
-    }
-}
-
-async function updateCouponIsUsed(baseURL, couponCode, isUsed = true) {
-    try {
-        const config = await loadConfig();
-        console.log(`📝 Updating coupon is_used: code=${couponCode}, is_used=${isUsed}`);
-        
-        const apiURL = joinURL(baseURL, "api/master_coupon");
-        
-        const response = await fetch(apiURL, {
-            // PATCH: MC menangani preflight OPTIONS /api/master_coupon sendiri
-            // (route type='http' -> cors_response, Allow-Methods termasuk PATCH).
-            method: 'PATCH',
-            headers: {
-                'Authorization': config.api.authorization,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                items: {
-                    code: couponCode,
-                    is_used: isUsed
-                }
-            }),
-            signal: AbortSignal.timeout(config.api.timeout)
-        });
-
-        if (!response.ok) {
-            console.error("❌ PATCH request failed:", response.status, response.statusText);
-            return {
-                success: false,
-                error: `API error: ${response.status} ${response.statusText}`
-            };
-        }
-
-        const data = await response.json();
-        console.log("📥 PATCH Response:", data);
-        
-        const responseData = data.result || data;
-        
-        const isSuccess = (
-            responseData.status === 'Success' || 
-            responseData.status === 'success' ||
-            responseData.code === 200
-        );
-        
-        const updatedData = responseData.updated || responseData.updated_coupons || [];
-        
-        if (isSuccess && updatedData.length > 0) {
-            console.log("✅ Coupon updated successfully:", updatedData[0]);
-            return {
-                success: true,
-                error: null
-            };
-        } else {
-            const errorMsg = responseData.message || 
-                           (responseData.errors && responseData.errors.length > 0 ? 
-                            responseData.errors[0].error || responseData.errors[0].message : null) ||
-                           'Unknown error';
-            
-            console.error("❌ Failed to update coupon. Response data:", responseData);
-            return {
-                success: false,
-                error: errorMsg
-            };
-        }
-    } catch (error) {
-        console.error("❌ Error updating coupon:", error);
-        return {
-            success: false,
-            error: error.message || 'Network error'
-        };
-    }
-}
-
 // ========== NUMERIC KEYBOARD POPUP ==========
 export class NumericKeyboardPopup extends AbstractAwaitablePopup {
     static template = "integrasi_pos.NumericKeyboardPopup";
@@ -452,8 +258,6 @@ patch(PaymentScreen.prototype, {
         this._rendererService = useService("renderer");
         this.orm = useService("orm");
         this.popup = useService("popup");
-        
-        this._masterServerURL = null;
         
         loadConfig();
     },
@@ -605,59 +409,8 @@ patch(PaymentScreen.prototype, {
             }
         }
 
-        // ========== VALIDATE COUPONS IS_USED STATUS ==========
-        const activatedCoupons = this.currentOrder.codeActivatedCoupons || [];
-        
-        if (activatedCoupons.length > 0) {
-            console.group("🎫 VALIDATING COUPON IS_USED STATUS");
-            console.log("Found", activatedCoupons.length, "activated coupons");
-
-            if (!this._masterServerURL) {
-                this._masterServerURL = await fetchMasterServerURL();
-            }
-
-            if (!this._masterServerURL) {
-                await this.popup.add(ErrorPopup, {
-                    title: "Konfigurasi Error",
-                    body: "Tidak dapat menemukan konfigurasi Master Server untuk validasi coupon.\n\nSilakan hubungi administrator.",
-                });
-                console.groupEnd();
-                console.groupEnd();
-                return;
-            }
-
-            for (const coupon of activatedCoupons) {
-                console.log(`Checking coupon: ${coupon.code} (ID: ${coupon.id})`);
-                
-                const checkResult = await checkCouponIsUsed(this._masterServerURL, coupon.code);
-                
-                if (!checkResult.success) {
-                    await this.popup.add(ErrorPopup, {
-                        title: "Error Validasi Coupon",
-                        body: `Gagal memvalidasi coupon ${coupon.code}.\n\nError: ${checkResult.error}\n\nSilakan coba lagi atau hubungi administrator.`,
-                    });
-                    console.groupEnd();
-                    console.groupEnd();
-                    return;
-                }
-
-                if (checkResult.isUsed) {
-                    console.warn(`❌ Coupon ${coupon.code} sudah digunakan!`);
-                    await this.popup.add(ErrorPopup, {
-                        title: "Coupon Sudah Digunakan",
-                        body: `Coupon ${coupon.code} sudah pernah digunakan dan tidak dapat digunakan lagi.\n\nSilakan batalkan coupon ini dari order.`,
-                    });
-                    console.groupEnd();
-                    console.groupEnd();
-                    return;
-                }
-
-                console.log(`✅ Coupon ${coupon.code} valid (belum digunakan)`);
-            }
-
-            console.log("✅ All coupons validation passed");
-            console.groupEnd();
-        }
+        // Coupon divalidasi oleh Odoo (pos_loyalty) dari database sendiri,
+        // tidak lagi dicek ke server MC.
 
         // ========== VALIDATE POINT REDEMPTIONS ==========
         const rewardLines = this.currentOrder.get_orderlines().filter(line => 
@@ -812,29 +565,6 @@ patch(PaymentScreen.prototype, {
                 console.error("❌ Error updating is_printed status:", error);
                 console.groupEnd();
             }
-        }
-
-        // ========== UPDATE COUPON IS_USED STATUS ==========
-        if (syncSuccess && activatedCoupons.length > 0) {
-            console.group("🔄 UPDATING COUPON IS_USED STATUS");
-            
-            for (const coupon of activatedCoupons) {
-                console.log(`Updating coupon: ${coupon.code}`);
-                
-                const updateResult = await updateCouponIsUsed(
-                    this._masterServerURL,
-                    coupon.code,
-                    true
-                );
-                
-                if (updateResult.success) {
-                    console.log(`✅ Coupon ${coupon.code} marked as used`);
-                } else {
-                    console.warn(`⚠️ Failed to update coupon ${coupon.code}: ${updateResult.error}`);
-                }
-            }
-            
-            console.groupEnd();
         }
 
         // ========== POINT DEDUCTION INFO ==========

@@ -1,10 +1,4 @@
 {
-  "api": {
-    "baseURL": "http://116.254.101.240:8069/",
-    "authorization": "1d4f5cd1f1eaf7d7e7bc6e080462fadc68d2a6fd72edf919b696afc45eb9bcb0",
-    "timeout": 10000,
-    "serverName": "MC"
-  },
   "services": {
     "drawerService": "http://localhost:3001",
     "poleDisplay": "ws://localhost:8765",
