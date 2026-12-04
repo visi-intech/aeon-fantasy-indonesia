@@ -148,7 +148,7 @@
                   style="min-height: 150px;"/>
 
             <div class="alert alert-info" role="alert" style="margin-top: 15px;">
-              <i class="fa fa-info-circle"/> <strong>Catatan:</strong> Catatan ini akan disimpan dan ditampilkan pada data shift sebagai bukti audit.
+              <i class="fa fa-info-circle" title="Info"/> <strong>Catatan:</strong> Catatan ini akan disimpan dan ditampilkan pada data shift sebagai bukti audit.
             </div>
           </sheet>
           <footer>

@@ -61,7 +61,7 @@ jobs:
             -u $env:MODULES --stop-after-init --logfile "$upgradeLog"
           $code = $LASTEXITCODE
           if (Test-Path $upgradeLog) {
-            $errors = Select-String -Path $upgradeLog -Pattern " (ERROR|CRITICAL) " -Context 0,30
+            $errors = Select-String -Path $upgradeLog -Pattern " (ERROR|CRITICAL) " -CaseSensitive -Context 0,30
             if ($errors) {
               Write-Output "===== ERROR dari log upgrade ====="
               $errors | Select-Object -Last 5 | ForEach-Object { $_.ToString() }
