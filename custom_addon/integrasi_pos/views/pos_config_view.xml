@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <data>
+        <record id="inherit_ip_pos_config_view_form" model="ir.ui.view">
+            <field name="name">pos.config.view.form.inherit.ip</field>
+            <field name="model">pos.config</field>
+            <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//field[@name='id_mc']" position="attributes">
+                    <attribute name="force_save">1</attribute>
+                    <attribute name="readonly">True</attribute>
+                </xpath>
+                <xpath expr="//field[@name='is_integrated']" position="attributes">
+                    <attribute name="force_save">1</attribute>
+                    <attribute name="readonly">True</attribute>
+                </xpath>
+                <xpath expr="//field[@name='is_updated']" position="attributes">
+                    <attribute name="force_save">1</attribute>
+                    <attribute name="readonly">True</attribute>
+                </xpath>
+            </field>
+        </record>
+
+        <record id="inherit_ip_pos_config_view_form_exchange" model="ir.ui.view">
+            <field name="name">pos.config.view.form.inherit.ip.exchange</field>
+            <field name="model">pos.config</field>
+            <field name="inherit_id" ref="point_of_sale.pos_config_view_form"/>
+            <field name="arch" type="xml">
+                <xpath expr="//div[hasclass('o_settings_container')][1]" position="after">
+                    <div class="col-12 col-lg-6 o_setting_box" title="Produk pengselisih tukar barang.">
+                        <div class="o_setting_right_pane">
+                            <label for="exchange_difference_product_id"/>
+                            <div class="text-muted">
+                                Item otomatis saat tukar barang lebih murah.
+                            </div>
+                            <div class="content-group mt16">
+                                <field name="exchange_difference_product_id" colspan="4" nolabel="1"/>
+                            </div>
+                        </div>
+                    </div>
+                </xpath>
+            </field>
+        </record>
+    </data>
+</odoo>

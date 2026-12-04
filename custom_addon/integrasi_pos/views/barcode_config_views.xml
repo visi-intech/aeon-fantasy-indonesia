@@ -1,0 +1,27 @@
+<odoo>
+  <data>
+    <!-- Turunan dari view Timbangan Configuration milik dev_pos:
+         menambahkan pengaturan Multiple Barcode untuk POS Store -->
+    <record id="barcode_config_settings" model="ir.ui.view">
+        <field name="name">barcode.config.tree.store</field>
+        <field name="model">barcode.config</field>
+        <field name="inherit_id" ref="dev_pos.barcode_config_settings"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='panjang_barcode']" position="after">
+                <field name="multiple_barcode_activate"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="view_barcode_config">
+        <field name="name">barcode.config.form.store</field>
+        <field name="model">barcode.config</field>
+        <field name="inherit_id" ref="dev_pos.view_barcode_config"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='panjang_barcode']" position="after">
+                <field name="multiple_barcode_activate"/>
+            </xpath>
+        </field>
+    </record>
+  </data>
+</odoo>

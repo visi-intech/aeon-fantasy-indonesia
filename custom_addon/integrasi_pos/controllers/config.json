@@ -1,0 +1,23 @@
+{
+    "odoo_db1_mc": {
+        "url": "http://116.254.101.240:8069/jsonrpc",
+        "server_name": "MC",
+        "db": "kecmhick-live",
+        "username": "admin",
+        "password": "993f68fd3df1f930d79027cdd52c63cdb545b304"
+    },
+    "odoo_db1_a": {
+        "url": "http://172.16.186.4:8069/jsonrpc",
+        "server_name": "Store Paskal Bandung",
+        "db": "cdk_bdg_testing",
+        "username": "admin",
+        "password": "9d51f454ba3442de578f431b3a69d55069ded3bd"
+    },
+    "odoo_db2_a": {
+        "url": "http://172.16.186.3:8069//jsonrpc",
+        "server_name": "Store Kota Kasablanka",
+        "db": "cdk_kokas_testing",
+        "username": "admin",
+        "password": "9edc4913e9c12575a95e5c9e78708c1bf190d9d7"
+    }
+}

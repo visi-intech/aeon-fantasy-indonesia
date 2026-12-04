@@ -1,0 +1,29 @@
+# -*- coding: utf-8 -*-
+from odoo import fields, models, api, _
+
+
+class PosConfigInherit(models.Model):
+    _inherit = 'pos.config'
+
+    image = fields.Binary(string='Image', help="Set logo image for viewing it"
+                                               "in POS Screen and Receipt")
+    manager_pin = fields.Char(compute="_compute_manager_pin", store=False)
+
+    exchange_difference_product_id = fields.Many2one(
+        'product.product',
+        string="Produk Pengselisih Tukar Barang",
+        domain=[('available_in_pos', '=', True)],
+        help="Produk yang otomatis ditambahkan saat tukar barang lebih murah, "
+             "agar total order/invoice menjadi 0.",
+    )
+
+    def _compute_manager_pin(self):
+        """Compute manager PIN from system parameter"""
+        config = self.env['ir.config_parameter'].sudo()
+        manager_id = config.get_param('pos.manager_id')
+        manager = self.env['hr.employee'].browse(int(manager_id)) if manager_id and manager_id.isdigit() else None
+        manager_pin = manager.pin if manager and hasattr(manager, 'pin') else ''
+        
+        for record in self:
+            record.manager_pin = manager_pin
+    

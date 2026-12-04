@@ -1,0 +1,59 @@
+<odoo>
+  <data>
+    <record id="view_barcode_scanner_wizard" model="ir.ui.view">
+        <field name="name">barcode.scanner.wizard.form</field>
+        <field name="model">barcode.scanner.wizard</field>
+        <field name="arch" type="xml">
+            <form string="📦 Barcode Scanner">
+            <sheet>
+                <group>
+                <field name="inventory_stock_id" invisible="1"/>
+                <field name="scanner_placeholder" widget="barcode_scanner_widget" readonly="1" />
+                </group>
+                <footer>
+                <button string="Close" type="object" name="action_close" class="btn-secondary"/>
+                </footer>
+            </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- form view: turunan dari dev_pos.view_invetory_stock_form,
+         menambahkan tombol Scan dan tata letak POS Store -->
+    <record model="ir.ui.view" id="view_invetory_stock_form">
+        <field name="name">inventory.stock.form.store</field>
+        <field name="model">inventory.stock</field>
+        <field name="inherit_id" ref="dev_pos.view_invetory_stock_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[@name='action_closed']" position="after">
+                <button name="open_barcode_scanner" string="📷 Scan" type="object"
+                        class="oe_highlight" invisible="state in ('counted', 'closed')"/>
+            </xpath>
+            <!-- doc_num dipindah dari grup ke judul form -->
+            <xpath expr="//sheet/group[1]/group[2]/field[@name='doc_num']" position="replace"/>
+            <xpath expr="//sheet/group[1]" position="before">
+                <div class="oe_title">
+                    <h1>
+                        <field name="doc_num" readonly="1"/>
+                    </h1>
+                </div>
+            </xpath>
+            <xpath expr="//sheet/group[1]/group[1]/field[@name='inventory_date']" position="after">
+                <field name="is_integrated"/>
+            </xpath>
+            <xpath expr="//field[@name='inventory_counting_ids']/tree/field[@name='location_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='inventory_counting_ids']/tree/field[@name='lot_id']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='inventory_counting_ids']/tree/field[@name='inventory_date']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+            <xpath expr="//field[@name='inventory_counting_ids']/tree/field[@name='state']" position="attributes">
+                <attribute name="optional">hide</attribute>
+            </xpath>
+        </field>
+    </record>
+  </data>
+</odoo>

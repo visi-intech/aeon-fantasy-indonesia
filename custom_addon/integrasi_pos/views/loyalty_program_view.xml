@@ -1,0 +1,45 @@
+<odoo>
+  <data>
+
+    <!-- Inherit form view Loyalty Program -->
+    <record model="ir.ui.view" id="view_loyalty_program_form_custom">
+      <field name="name">loyalty.program.form.custom</field>
+      <field name="model">loyalty.program</field>
+      <field name="inherit_id" ref="loyalty.loyalty_program_view_form"/>
+      <field name="arch" type="xml">
+
+        <!-- Tambahkan field tambahan -->
+        <xpath expr="//field[@name='date_to']" position="after">
+            <!-- <field name="allowed_days"/>
+            <field name="start_time"/>
+            <field name="end_time"/>
+            <field name="allowed_partner_ids" widget="many2many_tags"/>
+            <field name="is_member"/> -->
+
+            <field name="id_mc"/>
+        </xpath>
+
+        <!-- readonly handling -->
+        <xpath expr="//field[@name='is_integrated']" position="attributes">
+          <attribute name="force_save">1</attribute>
+          <attribute name="readonly">True</attribute>
+        </xpath>
+        <xpath expr="//field[@name='vit_trxid']" position="attributes">
+          <attribute name="force_save">1</attribute>
+          <attribute name="readonly">True</attribute>
+        </xpath>
+        <xpath expr="//field[@name='id_mc']" position="attributes">
+          <attribute name="force_save">1</attribute>
+          <attribute name="readonly">True</attribute>
+        </xpath>
+      </field>
+    </record>
+
+    <!-- Available On: sembunyikan pilihan "Sales". Aplikasi ini POS Only, jadi opsi Sales
+         bisa memancing pertanyaan dari customer. Hanya disembunyikan (invisible): field
+         sale_ok tetap ada di form, nilainya tetap tersimpan dan tetap ikut sync MC -> Store.
+         Opsi "Point of Sale" tetap tampil. Inherit dari view sale_loyalty (bukan view dasar
+         loyalty) supaya span sale_ok pasti sudah ada saat xpath dijalankan. -->
+
+  </data>
+</odoo>
