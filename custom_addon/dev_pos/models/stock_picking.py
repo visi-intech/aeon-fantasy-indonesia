@@ -17,7 +17,9 @@ class StockPicking(models.Model):
     # copy=False: Return / Duplicate tidak ikut membawa Transaction ID dokumen asli
     # (kalau ikut, sync MC->SS menganggap dokumen sudah ada dan tidak membuat ulang).
     vit_trxid = fields.Char(string="Transaction ID", default=False, tracking=True, index=True, copy=False)
-    target_location = fields.Char(string="Target Location")
+    # Many2one ke master.warehouse (dulu Char). Harus sama dengan tipe kolom di DB AFI,
+    # kalau berbeda upgrade dev_pos gagal saat konversi kolom (FK ke master_warehouse).
+    target_location = fields.Many2one('master.warehouse', string="Target Location")
     stock_type = fields.Many2one('master.type', string="Stock Type")
 
     # def write(self, vals):

@@ -8,7 +8,6 @@ class StockPicking(models.Model):
     _inherit = 'stock.picking'
 
     is_updated = fields.Boolean(string="Updated", default=False, readonly=True, tracking=True)
-    target_location = fields.Many2one('master.warehouse', string="Target Location")  # dev_pos: Char
     targets = fields.Char(string="Target Locations")
 
     def write(self, vals):

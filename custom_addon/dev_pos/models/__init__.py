@@ -1,4 +1,5 @@
 from . import pos_order
+from . import master_warehouse
 from . import stock_picking
 from . import sale_backdate
 from . import account_move
