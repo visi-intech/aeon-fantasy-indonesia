@@ -6,8 +6,8 @@
 // $o-input-border-required, $o-navbar-background, $o-navbar-border-bottom, ...) ikut
 // memakai warna ini. Kalau baru ditimpa SESUDAH file Odoo, turunannya tetap ungu.
 //
-// Untuk Store: ganti $vit-brand-color jadi #2596be.
-$vit-brand-color: #8dc63f;
+// Tema AFI: hijau segar #16a34a (sebelumnya #8dc63f). Instance AFI memakai tema hijau saja.
+$vit-brand-color: #16a34a;
 
 $o-community-color: $vit-brand-color;
 $o-brand-odoo: $vit-brand-color;

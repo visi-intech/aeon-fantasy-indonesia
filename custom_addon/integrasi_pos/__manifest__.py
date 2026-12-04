@@ -175,7 +175,6 @@
             'integrasi_pos/static/src/xml/barcode_scanner_template.xml',
             'integrasi_pos/static/src/xml/db_name.xml',
             # 'integrasi_pos/static/src/xml/auto_focus_widget.xml',
-            'integrasi_pos/static/src/css/theme_custom.css',
             'integrasi_pos/static/src/css/barcode_scanner.css',
         ],
     },
