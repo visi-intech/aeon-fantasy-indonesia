@@ -28,7 +28,7 @@ jobs:
       ODOO_DB: 'afi_poc_2027'
       # Odoo hanya meng-upgrade modul yang sudah ter-install, yang belum di-skip.
       # integrasi_pos bergantung pada dev_pos, jadi ikut di-upgrade bila ter-install.
-      MODULES: 'dev_pos,integrasi_pos,report_pos,vit_transfer_request,stock_no_negative,pos_session_sequence,web_responsive'
+      MODULES: 'dev_pos,integrasi_pos,report_pos,stock_no_negative,pos_session_sequence,web_responsive'
 
     steps:
       - name: Checkout
@@ -53,10 +53,25 @@ jobs:
       - name: Upgrade modul
         shell: powershell
         run: |
+          # odoo2.conf menulis log ke odoo2.log; log upgrade dipisah agar bisa ditampilkan di Actions
+          $upgradeLog = Join-Path $env:RUNNER_TEMP "odoo_upgrade.log"
+          if (Test-Path $upgradeLog) { Remove-Item $upgradeLog -Force }
           & "$env:ODOO_DIR\python\python.exe" "$env:ODOO_DIR\server\odoo-bin" `
             -c "$env:ODOO_CONF" -d $env:ODOO_DB `
-            -u $env:MODULES --stop-after-init
-          exit $LASTEXITCODE
+            -u $env:MODULES --stop-after-init --logfile "$upgradeLog"
+          $code = $LASTEXITCODE
+          if (Test-Path $upgradeLog) {
+            $errors = Select-String -Path $upgradeLog -Pattern " (ERROR|CRITICAL) " -Context 0,30
+            if ($errors) {
+              Write-Output "===== ERROR dari log upgrade ====="
+              $errors | Select-Object -Last 5 | ForEach-Object { $_.ToString() }
+            }
+            if ($code -ne 0) {
+              Write-Output "===== 80 baris terakhir log upgrade ====="
+              Get-Content $upgradeLog -Tail 80
+            }
+          }
+          exit $code
 
       - name: Start Odoo
         if: always()                     # tetap start walau upgrade gagal
