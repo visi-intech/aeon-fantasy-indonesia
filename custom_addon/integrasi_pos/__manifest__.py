@@ -183,6 +183,7 @@
             # 'integrasi_pos/static/src/css/selection_pop_up_barcode.css',
         ],
         'web.assets_backend': [
+            'integrasi_pos/static/src/js/user_menu.js',
             'integrasi_pos/static/src/js/web_title.js',
             "integrasi_pos/static/lib/html5-qrcode.min.js",
             'integrasi_pos/static/src/js/barcode_scanner.js',
