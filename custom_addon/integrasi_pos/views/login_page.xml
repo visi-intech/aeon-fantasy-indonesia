@@ -5,7 +5,7 @@
         <xpath expr="//t[@t-set='body_classname']" position="attributes">
             <attribute name="t-value">'o_posvit_login'</attribute>
         </xpath>
-        <xpath expr="//img[@alt='Logo']" position="after">
+        <xpath expr="//img[contains(@t-attf-src, '/web/binary/company_logo')]" position="after">
             <div class="o_posvit_login_title">Selamat Datang</div>
             <div class="o_posvit_login_subtitle">Silakan masuk untuk melanjutkan</div>
         </xpath>
