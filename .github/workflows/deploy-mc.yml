@@ -25,10 +25,10 @@ jobs:
       ADDONS_TARGET: 'C:\Program Files\Odoo 17.0.20250624\server\POSVIT\aeon-fantasy-indonesia\custom_addon'
       ODOO_SERVICE: 'odoo-server-17.0-2'   # service yang menjalankan odoo2.conf (cek: nssm get <service> AppParameters)
       ODOO_CONF: 'C:\Program Files\Odoo 17.0.20250624\server\odoo2.conf'
-      ODOO_DB: 'afi_poc_2027'
-      # Odoo hanya meng-upgrade modul yang sudah ter-install, yang belum di-skip.
-      # integrasi_pos bergantung pada dev_pos, jadi ikut di-upgrade bila ter-install.
-      MODULES: 'dev_pos,integrasi_pos,report_pos,stock_no_negative,pos_session_sequence,web_responsive'
+      ODOO_DB: 'poc_2027_afi'
+      # Semua modul di custom_addon/. Odoo hanya meng-upgrade yang sudah ter-install,
+      # yang belum ter-install di-skip. Tambah/hapus di sini bila isi custom_addon/ berubah.
+      MODULES: 'integrasi_pos,integrasi_pos_loyalty,custom_receipts_for_pos,pos_session_sequence,salesperson_pos_order_line,report_pos,stock_no_negative,vit_backdate,vit_ts_transfer,query_deluxe,web_responsive'
 
     steps:
       - name: Checkout

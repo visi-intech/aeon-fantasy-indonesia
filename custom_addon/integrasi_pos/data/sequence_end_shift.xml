@@ -7,5 +7,19 @@
             <field name="padding">5</field>
             <field name="code">end.shift.doc.num</field>
         </record>
+
+        <!-- Nomor End Shift: S + kode gudang + tahun bulan + 5 digit, contoh SKOKAS20261200001.
+             Bisa diatur di Settings > Technical > Sequences ("End Shift Number").
+             %(wh_code)s = kode gudang store (diisi otomatis), %(year)s / %(month)s = tahun / bulan.
+             "Use subsequences per date_range" aktif = nomor urut mulai lagi dari 00001 setiap bulan. -->
+        <record id="seq_end_shift_number" model="ir.sequence">
+            <field name="name">End Shift Number</field>
+            <field name="code">end.shift.sequence</field>
+            <field name="prefix">S%(wh_code)s%(year)s%(month)s</field>
+            <field name="padding">5</field>
+            <field name="number_increment">1</field>
+            <field name="use_date_range" eval="True"/>
+            <field name="company_id" eval="False"/>
+        </record>
     </data>
 </odoo>

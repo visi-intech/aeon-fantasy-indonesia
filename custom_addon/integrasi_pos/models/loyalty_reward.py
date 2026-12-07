@@ -5,9 +5,11 @@ from odoo import fields, models
 class LoyaltyRewardInherit(models.Model):
     _inherit = 'loyalty.reward'
 
+    vit_trxid = fields.Char(string="Transaction ID", default=False)
     id_mc = fields.Char(string="ID MC", default=False)
     rule_id = fields.Many2one("loyalty.rule", string="Loyalty Rule")  # ✅ tambahkan ini
-
+    vit_reward_trxid = fields.Char(string="Reward Transaction ID", default=False)
+    
     def create(self, vals_list):
         """Override create untuk auto-sync description dari vit_reward_trxid"""
         for vals in vals_list:

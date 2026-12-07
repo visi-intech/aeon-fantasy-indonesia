@@ -5,12 +5,15 @@ from odoo.exceptions import ValidationError
 class ResPartner(models.Model): 
     _inherit = 'res.partner'
 
+    customer_code = fields.Char(string='Customer Code', tracking=True)
+    is_integrated = fields.Boolean(string="User created", default=False, readonly=True, tracking=True)
     id_mc = fields.Char(string='ID MC', readonly=True, tracking=True)
     active_credit = fields.Boolean(string="Active Credit Limit", default=False, tracking=True)
     warn_amount = fields.Float(string="Warning Amount", default=0.0, tracking=True)
     block_amount = fields.Float(string="Blocking Amount", default=0.0, tracking=True)
     credit_amount = fields.Float(string="Credit", default=0.0, tracking=True)
     is_store = fields.Boolean(string="Is Store", default=False, tracking=True)
+    vit_customer_group = fields.Many2one('customer.group', string="Customer Group", tracking=True)
 
     @api.onchange('vit_customer_group')
     def _onchange_vit_customer_group(self):

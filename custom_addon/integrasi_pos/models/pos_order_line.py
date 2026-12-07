@@ -7,7 +7,9 @@ import random
 
 class POSOrderLineIntegration(models.Model):
     _inherit = 'pos.order.line'
-
+    
+    user_id = fields.Many2one('hr.employee', string='Salesperson',
+                              help="You can see salesperson here", ondelete='set null')
     sequence = fields.Integer(string='Sequence', default=10)
 
     def _export_for_ui(self, orderline):

@@ -4,7 +4,16 @@ from pytz import timezone
 from odoo.exceptions import ValidationError
 
 class PosCashierLog(models.Model):
-    _inherit = 'pos.cashier.log'
+    _name = 'pos.cashier.log'
+    _description = 'POS Cashier Log'
+
+    employee_id = fields.Many2one('hr.employee', string='Cashier', required=True)
+    timestamp = fields.Datetime(string='Timestamp', required=True, default=lambda self: self._default_jakarta_time())
+    session_id = fields.Many2one('pos.session', string='POS Session', required=True)
+    state = fields.Selection([
+        ('opened', 'Opened'),
+        ('closed', 'Closed')
+    ], string='Status', default='opened', required=True)
 
     # def unlink(self):
     #     for record in self:

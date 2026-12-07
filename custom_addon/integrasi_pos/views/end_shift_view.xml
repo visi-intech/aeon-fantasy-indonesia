@@ -1,6 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
   <data>
+    <!-- tree view -->
+    <record id="view_end_shift_session_tree" model="ir.ui.view">
+      <field name="name">end.shift.tree</field>
+      <field name="model">end.shift</field>
+      <field name="arch" type="xml">
+        <tree decoration-info="state == 'opened'" 
+              decoration-warning="state == 'in_progress'" 
+              decoration-danger="state == 'closed'" 
+              decoration-success="state == 'finished'">
+          <field name="cashier_id" string="Cashier"/>
+          <field name="session_id" string="Session"/>
+          <field name="start_date" string="Start Date"/>
+          <field name="end_date" string="End Date"/>
+          <field name="is_integrated" string="Integrated"/>
+          <field name="state" string="Status" widget="badge"/>
+        </tree>
+      </field>
+    </record>
+
     <!-- form view untuk end.shift.line (pop-up saat klik row di tree) -->
     <record id="view_end_shift_line_form" model="ir.ui.view">
       <field name="name">end.shift.line.form</field>
@@ -27,60 +46,75 @@
       </field>
     </record>
 
-    <!-- form view: turunan dari dev_pos.view_end_shift_session_form,
-         hanya menambahkan perilaku End Shift POS Store -->
+    <!-- form view -->
     <record model="ir.ui.view" id="view_end_shift_session_form">
-      <field name="name">end.shift.form.store</field>
+      <field name="name">end.shift.form</field>
       <field name="model">end.shift</field>
-      <field name="inherit_id" ref="dev_pos.view_end_shift_session_form"/>
       <field name="arch" type="xml">
-        <xpath expr="//sheet/group[1]/group[1]/field[@name='doc_num']" position="attributes">
-          <attribute name="readonly">1</attribute>
-        </xpath>
-        <xpath expr="//sheet/group[1]/group[1]/field[@name='cashier_id']" position="attributes">
-          <attribute name="readonly">1</attribute>
-        </xpath>
-        <xpath expr="//sheet/group[1]/group[1]/field[@name='session_id']" position="attributes">
-          <attribute name="readonly">1</attribute>
-        </xpath>
-        <xpath expr="//sheet/group[1]/group[1]/field[@name='start_date']" position="attributes">
-          <attribute name="readonly">1</attribute>
-        </xpath>
-        <xpath expr="//sheet/group[1]/group[1]/field[@name='end_date']" position="attributes">
-          <attribute name="readonly">1</attribute>
-        </xpath>
-        <xpath expr="//sheet/group[1]/group[1]/field[@name='is_integrated']" position="attributes">
-          <attribute name="readonly">1</attribute>
-        </xpath>
-        <xpath expr="//field[@name='line_ids']" position="replace">
-          <field name="line_ids" context="{'parent_state': state, 'tree_view_ref': 'integrasi_pos.view_end_shift_line_tree'}">
-            <tree editable="bottom" create="0" delete="0" decoration-danger="amount != expected_amount">
-              <field name="payment_date" readonly="1"/>
-              <field name="payment_method_id" readonly="1"/>
-              <!-- ✅ FIXED: Amount selalu bisa diedit di tree, validasi PIN di write() -->
-              <field name="amount" force_save="1" readonly="parent.state == 'finished'"/>
-              <!-- ✅ Expected amount hanya visible di state 'finished' -->
-              <field name="expected_amount" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
-              <field name="amount_difference" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
-              <!-- ✅ Tombol Update untuk convenience saat state finished -->
-              <button name="action_open_pin_wizard"
-                string="Update with PIN"
-                type="object"
-                icon="fa-lock"
-                invisible="parent.state != 'finished' or session_state == 'closed'"
-                class="btn-warning"/>
-              <field name="state" column_invisible="1"/>
-              <field name="temp_amount" column_invisible="1"/>
-              <field name="session_state" column_invisible="1"/>
-              <field name="end_shift_id" column_invisible="1"/>
-            </tree>
-          </field>
-        </xpath>
-        <!-- Notes tidak wajib di form; selisih minus divalidasi lewat wizard saat Finish -->
-        <xpath expr="//field[@name='vit_notes']" position="attributes">
-          <attribute name="required">0</attribute>
-          <attribute name="invisible">state not in 'finished'</attribute>
-        </xpath>
+        <form>
+          <header>
+            <button name="action_start_progress" string="Start Progress" type="object" 
+                    class="oe_highlight" invisible="state not in ('opened')"/>
+            <button name="action_close" string="Close" type="object" 
+                    class="oe_highlight" invisible="state not in ('in_progress')"/>
+            <button name="action_finish" string="Finish" type="object" 
+                    class="oe_highlight" invisible="state not in ('closed')"/>
+            <field name="state" widget="statusbar" statusbar_visible="opened,in_progress,closed,finished"/>
+          </header>
+          <sheet>
+            <div class="oe_button_box" name="button_box">
+              <button name="action_view_pos_orders" type="object" class="oe_stat_button" icon="fa-shopping-cart">
+                <field name="pos_order_count" widget="statinfo" string="POS Orders"/>
+              </button>
+            </div>
+            <group>
+              <group string="End Of Shift">
+                <field name="doc_num" readonly="1"/>   
+                <field name="cashier_id" readonly="1"/>   
+                <field name="session_id" readonly="1"/>    
+                <field name="start_date" readonly="1"/>    
+                <field name="end_date" readonly="1"/> 
+                <field name="modal"/> 
+                <field name="is_integrated" string="Integrated" readonly="1"/>                  
+              </group>
+            </group>
+            <notebook>
+              <page string="Shift Lines">
+                <field name="line_ids" context="{'parent_state': state, 'tree_view_ref': 'integrasi_pos.view_end_shift_line_tree'}">
+                  <tree editable="bottom" create="0" delete="0" decoration-danger="amount != expected_amount">
+                    <field name="payment_date" readonly="1"/>
+                    <field name="payment_method_id" readonly="1"/>
+                    <!-- ✅ FIXED: Amount selalu bisa diedit di tree, validasi PIN di write() -->
+                    <field name="amount" force_save="1" readonly="parent.state == 'finished'"/>
+                    <!-- ✅ Expected amount hanya visible di state 'finished' -->
+                    <field name="expected_amount" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
+                    <field name="amount_difference" readonly="1" column_invisible="parent.state in ('opened', 'in_progress', 'closed')"/>
+                    <!-- ✅ Tombol Update untuk convenience saat state finished -->
+                    <button name="action_open_pin_wizard" 
+                      string="Update with PIN" 
+                      type="object" 
+                      icon="fa-lock"
+                      invisible="parent.state != 'finished' or session_state == 'closed'"
+                      class="btn-warning"/>
+                    <field name="state" column_invisible="1"/>
+                    <field name="temp_amount" column_invisible="1"/>
+                    <field name="session_state" column_invisible="1"/>
+                    <field name="end_shift_id" column_invisible="1"/>
+                  </tree>
+                </field>
+              </page>
+              <!-- ✅ Page untuk Notes - MANDATORY -->
+              <page string="Notes">
+                  <field name="vit_notes" nolabel="1" placeholder="Add your notes here..." options="{'resizable': true}" invisible="state not in 'finished'" readonly="state == 'finished'"/>
+              </page>
+            </notebook>
+          </sheet>
+          <div class="oe_chatter">
+            <field name="message_follower_ids" widget="mail_followers"/>
+            <field name="activity_ids" widget="mail_activity"/>
+            <field name="message_ids" widget="mail_thread"/>
+          </div>
+        </form>
       </field>
     </record>
 
@@ -123,6 +157,13 @@
       <field name="context">{'dialog_size': 'small'}</field>
     </record>
 
+    <!-- actions opening views on models -->
+    <record model="ir.actions.act_window" id="action_end_shift_session">
+      <field name="name">End Shift Session Cashier</field>
+      <field name="res_model">end.shift</field>
+      <field name="view_mode">tree,form</field>
+    </record>
+
     <!-- Form view untuk Wizard Catatan Selisih -->
     <record id="view_end_shift_notes_wizard_form" model="ir.ui.view">
       <field name="name">end.shift.notes.wizard.form</field>
@@ -148,7 +189,7 @@
                   style="min-height: 150px;"/>
 
             <div class="alert alert-info" role="alert" style="margin-top: 15px;">
-              <i class="fa fa-info-circle" title="Info"/> <strong>Catatan:</strong> Catatan ini akan disimpan dan ditampilkan pada data shift sebagai bukti audit.
+              <i class="fa fa-info-circle"/> <strong>Catatan:</strong> Catatan ini akan disimpan dan ditampilkan pada data shift sebagai bukti audit.
             </div>
           </sheet>
           <footer>
@@ -171,5 +212,12 @@
       <field name="target">new</field>
     </record>
 
+    <!-- Child Menu -->
+    <menuitem
+      id="end_shift_menu"
+      name="Shift"
+      action="action_end_shift_session"
+      parent="point_of_sale.menu_point_of_sale"
+      sequence="10"/>
   </data>
 </odoo>

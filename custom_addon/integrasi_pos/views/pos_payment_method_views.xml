@@ -9,6 +9,9 @@
       <field name="arch" type="xml">
         <xpath expr="//field[@name='journal_id']" position="after">
             <field name="id_mc"/>
+            <field name="is_updated"/>
+            <field name="is_card"/>
+            <field name="is_voucher"/>
         </xpath>
         <!-- <xpath expr="//field[@name='id_mc']" position="attributes">
           <attribute name="force_save">1</attribute>

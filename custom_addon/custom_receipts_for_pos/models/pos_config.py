@@ -50,6 +50,10 @@ class PosConfig(models.Model):
     receipt_phone = fields.Char(string='No. Telp Struk',
                                 help='No. telepon di header struk POS ini. '
                                      'Kosong = pakai no. telepon company.')
+    # Nama vit_ supaya tidak bentrok dengan field bawaan Odoo pos.config.receipt_footer
+    vit_receipt_footer = fields.Text(string='Footer Struk',
+                                     help='Teks footer struk POS ini (boleh beberapa baris). '
+                                          'Kosong = pakai footer bawaan / alamat company.')
 
     @api.model
     def _default_receipt_design(self):

@@ -6,8 +6,13 @@ from odoo.exceptions import UserError
 class ProductTemplate(models.Model):
     _inherit = 'product.template'
 
+    multi_barcode_ids = fields.One2many('multiple.barcode', 'product_tmpl_id', string='Multiple Barcodes')
     id_mc = fields.Char(string="ID MAC", readonly=True)
+    vit_sub_div = fields.Char(string="Sub Category", readonly=True)
+    vit_item_kel = fields.Char(string="Ketompek", readonly=True)
+    vit_item_type = fields.Char(string="Type", readonly=True)
     is_fixed_price = fields.Boolean(string="Fixed Price", readonly=True)
+    brand = fields.Char(string="Brand", readonly=True)
 
         # ── Merchandise Category (dari MC) ─────────────────────
     vit_merchandise_category_id = fields.Many2one(
@@ -136,6 +141,8 @@ class ProductTemplate(models.Model):
     
 class ProductProductInherit(models.Model):
     _inherit = 'product.product'
+
+    vit_is_discount = fields.Boolean(string="Is Discount", default=False)
 
     def _check_barcode_uniqueness(self):
         # Override untuk mematikan validasi barcode unik

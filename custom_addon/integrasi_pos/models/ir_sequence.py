@@ -7,6 +7,22 @@ class IrSequence(models.Model):
 
     id_mc = fields.Char(string="ID MC", default=False)
 
+    # Placeholder tambahan di prefix/suffix sequence, nilainya dari context:
+    #   %(wh_code)s -> kode gudang (context 'vit_wh_code'), dipakai nomor End Shift
+    _VIT_CONTEXT_PLACEHOLDERS = {'%(wh_code)s': 'vit_wh_code'}
+
+    def _get_prefix_suffix(self, date=None, date_range=None):
+        prefix, suffix = self.prefix or '', self.suffix or ''
+        if not any(ph in prefix or ph in suffix for ph in self._VIT_CONTEXT_PLACEHOLDERS):
+            return super()._get_prefix_suffix(date=date, date_range=date_range)
+        for placeholder, ctx_key in self._VIT_CONTEXT_PLACEHOLDERS.items():
+            value = str(self.env.context.get(ctx_key) or '').replace('%', '%%')
+            prefix = prefix.replace(placeholder, value)
+            suffix = suffix.replace(placeholder, value)
+        # interpolasi tanggal tetap memakai logika bawaan Odoo, dengan prefix/suffix yang sudah diganti
+        tmp = self.new({'name': self.name, 'prefix': prefix, 'suffix': suffix})
+        return super(IrSequence, tmp)._get_prefix_suffix(date=date, date_range=date_range)
+
     # @api.model
     # def create(self, vals):
     #     # Panggil metode create asli untuk membuat record

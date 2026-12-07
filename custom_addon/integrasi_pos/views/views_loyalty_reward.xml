@@ -8,6 +8,8 @@
       <field name="inherit_id" ref="loyalty.loyalty_reward_view_form"/>
       <field name="arch" type="xml">
         <xpath expr="//field[@name='description']" position="before">
+            <field name="vit_trxid"/>
+            <field name="vit_reward_trxid"/>
             <field name="id_mc"/>
         </xpath>
         <xpath expr="//field[@name='vit_trxid']" position="attributes">

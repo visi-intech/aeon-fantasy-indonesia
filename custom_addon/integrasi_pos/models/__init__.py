@@ -14,6 +14,8 @@ from . import stock_move
 from . import loyalty_rule
 from . import loyalty_reward
 from . import purchase_order
+from . import account_move
+from . import account_move_line
 from . import product_template
 from . import res_users
 from . import hr_employee
@@ -51,6 +53,8 @@ from . import res_partner_category
 from . import loyalty_history
 from . import pos_payment
 from . import tuning_invoice_creation
+from . import customer_group
+from . import merchandise_category
 from . import pos_stock_no_negative
 # from . import print_barcode
 # from . import master_type

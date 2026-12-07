@@ -59,11 +59,30 @@ class InventoryAdjustment(models.Model):
         return super(InventoryAdjustment, self).action_apply_inventory()
 
 class InventoryStock(models.Model):
-    _inherit = 'inventory.stock'
+    _name = "inventory.stock"
+    _description = "Inventory Stock"
+    _rec_name = 'doc_num'
 
-    state = fields.Selection(selection_add=[('closed', 'Closed')], ondelete={'closed': 'set default'})
+    doc_num = fields.Char(string="Internal Reference", readonly=True)
+    warehouse_id = fields.Many2one('stock.warehouse', string="Warehouse")
+    location_id = fields.Many2one('stock.location', string="Location")
+    company_id = fields.Many2one('res.company', string="Company")
+    create_date = fields.Datetime(string="Created Date", readonly=True)
+    from_date = fields.Datetime(string="From Date")
+    to_date = fields.Datetime(string="To Date")
+    inventory_date = fields.Datetime(string="Inventory Date")
+    total_qty = fields.Float(string="Total Product Quantity", _compute='_compute_total_quantity')
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('in_progress', 'In Progress'),
+        ('counted', 'Counted'),
+        ('closed', 'Closed'),
+    ], string='Status', default='draft', required=True, readonly=True, copy=False, tracking=True)
+    inventory_counting_ids = fields.One2many('inventory.counting', 'inventory_counting_id', string='Inventory Countings', order='sequence desc, id desc')
 
+    barcode_input = fields.Char(string="Scan Barcode", readonly=False)
     is_integrated = fields.Boolean(string="Integrated", default=False, readonly=True, tracking=True)
+    vit_notes = fields.Text(string="Keterangan", readonly=False, tracking=True)
 
     def action_apply_to_stock_quant(self):
         """
@@ -493,12 +512,30 @@ class InventoryStock(models.Model):
                 line.state = 'closed'
         return True
 
+
 class InventoryCounting(models.Model):
-    _inherit = 'inventory.counting'
+    _name = "inventory.counting"
+    _description = "Inventory Counting"
     _order = 'sequence desc, id desc'
 
-    difference_qty = fields.Float(compute='_compute_difference_qty', store=True)
-    state = fields.Selection(selection_add=[('closed', 'Closed')], ondelete={'closed': 'set default'})
+    inventory_counting_id = fields.Many2one('inventory.stock', string="Inventory Counting")
+    inventory_stock_id = fields.Many2one('inventory.stock', string="Inventory Stock", ondelete='cascade')
+    product_id = fields.Many2one('product.product', string="Product")
+    location_id = fields.Many2one('stock.location', string="Location")
+    inventory_date = fields.Datetime(string="Inventory Date")
+    lot_id = fields.Many2one('stock.lot', string="Lot/Serial Number")
+    expiration_date = fields.Datetime(string="Expiration Date")
+    qty_hand = fields.Float(string="On Hand", store=True)
+    counted_qty = fields.Float(string="Counted", store=True)
+    difference_qty = fields.Float(string="Difference", compute='_compute_difference_qty', store=True)
+    uom_id = fields.Many2one('uom.uom', string="UOM")
+    state = fields.Selection([
+        ('draft', 'Draft'),
+        ('in_progress', 'In Progress'),
+        ('counted', 'Counted'),
+        ('closed', 'Closed'),
+    ], string='Status', default='draft', required=True, readonly=True, copy=False, tracking=True)
+    is_edit = fields.Boolean(string="Edit")
     sequence = fields.Integer(string="Sequence", default=0)
 
     @api.onchange('product_id')

@@ -2,8 +2,12 @@ from odoo import models, fields, api
 from odoo.exceptions import ValidationError
 
 class MultipleBarcode(models.Model):
-    _inherit = 'multiple.barcode'
+    _name = "multiple.barcode"
+    _description = "Multiple Barcode"
 
+    barcode = fields.Char(string="Barcode", required=True)
+    product_tmpl_id = fields.Many2one('product.template', string='Product Template', ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Product Variant', ondelete='cascade')
     id_mc = fields.Char(string="ID MC", default=False)
 
     @api.model
@@ -26,5 +30,6 @@ class MultipleBarcode(models.Model):
 class ProductProduct(models.Model):
     _inherit = 'product.product'
 
+    multi_barcode_ids = fields.One2many('multiple.barcode', 'product_id', string='Multiple Barcodes')
     is_fixed_price = fields.Boolean(string="Fixed Price", default=False)
     brand = fields.Char(string="Brand", tracking=True)

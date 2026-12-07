@@ -6,6 +6,8 @@ from odoo.tools.float_utils import float_compare
 class MrpProductInherit(models.Model):
     _inherit = 'mrp.production'
 
+    is_integrated = fields.Boolean(string="Integrated", default=False)
+
     @api.constrains('move_finished_ids', 'product_qty')
     def _check_total_move_qty_equals_product_qty(self):
         for production in self:
@@ -37,8 +39,16 @@ class MrpProductInherit(models.Model):
         # Untuk memastikan consistency, tapi create biasanya tidak masalah
         return super(MrpProductInherit, self).create(vals)
 
+class MrpBoMInherit(models.Model):
+    _inherit = 'mrp.bom'
+
+    is_integrated = fields.Boolean(string="Integrated", default=False)
+
 class MrpUnbuild(models.Model):
     _inherit = 'mrp.unbuild'
+
+    is_integrated = fields.Boolean(string="Integrated", default=False)
+    unbuild_line_ids = fields.One2many('mrp.unbuild.line', 'unbuild_id', string='Unbuild Lines')
 
     @api.constrains('unbuild_line_ids', 'product_qty')
     def _check_total_line_qty_matches_unbuild_qty(self):
@@ -143,12 +153,14 @@ class MrpUnbuild(models.Model):
             self.bom_id = bom.id
 
 class MrpUnbuildLine(models.Model):
-    _inherit = 'mrp.unbuild.line'
+    _name = 'mrp.unbuild.line'
+    _description = 'Manufacturing Unbuild Line'
 
-    unbuild_id = fields.Many2one('mrp.unbuild', required=True, ondelete='cascade')
-    product_id = fields.Many2one('product.product', required=True)
-    product_uom_qty = fields.Float(required=True, default=1.0)
-    product_uom = fields.Many2one('uom.uom', required=True)
+    unbuild_id = fields.Many2one('mrp.unbuild', string='Unbuild', required=True, ondelete='cascade')
+    product_id = fields.Many2one('product.product', string='Product', required=True)
+    location_id = fields.Many2one('stock.location', string='Location')
+    product_uom_qty = fields.Float(string='To Consume', required=True, default=1.0)
+    product_uom = fields.Many2one('uom.uom', string='Unit of Measure', required=True)
 
     @api.onchange('product_id')
     def _onchange_product_id(self):

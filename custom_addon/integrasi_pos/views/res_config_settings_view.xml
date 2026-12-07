@@ -100,6 +100,7 @@
                 <block title="Pricelist Configuration" id="pos_pricelist_configuration">
                     <setting id="pricelist_configuration" string="Pricelist Configuration"
                         help="POSVIT 2.0 Pricelist Confiration.">
+                        <field name="pricelist_configuration"/>
                     </setting>
                 </block>
             </app>

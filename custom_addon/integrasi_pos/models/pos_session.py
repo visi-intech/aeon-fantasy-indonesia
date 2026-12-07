@@ -43,6 +43,8 @@ class ReportSaleDetailsInherit(models.AbstractModel):
 class PosSession(models.Model):
     _inherit = 'pos.session'
 
+    is_updated = fields.Boolean(string="Updated", default=False, readonly=True, tracking=True)
+    name_session_pos = fields.Char(string="Name Session POS (Odoo Store)", readonly=True)
     id_mc = fields.Char(string="ID MC", default=False)
     vit_edit_start_balance = fields.Char(string="Edit Start Balance", tracking=True)
     vit_edit_end_balance = fields.Char(string="Edit End Balance", tracking=True)

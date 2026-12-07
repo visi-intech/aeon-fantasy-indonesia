@@ -5,6 +5,11 @@ from odoo import fields, models, api, _
 class PosConfigInherit(models.Model):
     _inherit = 'pos.config'
 
+    default_partner_id = fields.Many2one('res.partner', string="Select Customer")
+    id_mc = fields.Char(string="ID MC", default=False)
+    is_integrated = fields.Boolean(string="Integrated", tracking=True)
+    is_updated = fields.Boolean(string="Updated", tracking=True)
+    vit_trxid = fields.Char(string="Transaction ID", tracking=True)
     image = fields.Binary(string='Image', help="Set logo image for viewing it"
                                                "in POS Screen and Receipt")
     manager_pin = fields.Char(compute="_compute_manager_pin", store=False)

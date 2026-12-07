@@ -13,32 +13,6 @@ class DataTransaksi:
         self.target_client = target_client
         self.set_log_mc = SetLogMC(self.source_client)
         self.set_log_ss = SetLogSS(self.target_client)
-        self._target_location_type = None
-
-    def _target_location_value(self, warehouse_name):
-        """Nilai stock.picking.target_location untuk server target.
-
-        Field ini Char bila target hanya memasang dev_pos, dan Many2one ke
-        master.warehouse bila target memasang dev_pos + integrasi_pos.
-        """
-        client = self.target_client
-        if self._target_location_type is None:
-            try:
-                info = client.call_odoo('object', 'execute_kw', client.db, client.uid, client.password,
-                                        'stock.picking', 'fields_get', [['target_location']],
-                                        {'attributes': ['type']})
-                self._target_location_type = (info.get('target_location') or {}).get('type') or 'char'
-            except Exception:
-                self._target_location_type = 'char'
-        if self._target_location_type != 'many2one':
-            return warehouse_name or False
-        if not warehouse_name:
-            return False
-        found = client.call_odoo('object', 'execute_kw', client.db, client.uid, client.password,
-                                 'master.warehouse', 'search', [[['warehouse_name', '=', warehouse_name]]],
-                                 {'limit': 1})
-        return found[0] if found else False
-
 
     # Master Console --> Store Server
     # Store Server --> Master Console
@@ -2351,7 +2325,7 @@ class DataTransaksi:
                         'date_done': record.get('date_done', False),
                         'location_id': int(location_id),
                         'location_dest_id': int(transit_location_id),
-                        'target_location': self._target_location_value(target_location_name),
+                        'target_location': target_location_name,
                         'picking_type_id': int(picking_type_id),
                         'origin': record.get('origin', False),
                         # 'is_integrated': True,
@@ -2893,7 +2867,7 @@ class DataTransaksi:
                         'date_done': record.get('date_done', False),
                         'location_id': int(location_id),
                         'location_dest_id': int(transit_location_id),
-                        'target_location': self._target_location_value(target_location_name),
+                        'target_location': target_location_name,
                         'picking_type_id': int(picking_type_id),
                         'is_integrated': True,
                         'vit_trxid': record.get('name', False),

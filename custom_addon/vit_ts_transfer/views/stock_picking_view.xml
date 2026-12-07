@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+  <data>
+    <!-- Input Transfer Type + gudang asal/tujuan pada form TS Out / TS In -->
+    <record model="ir.ui.view" id="view_stock_picking_form_vit_ts">
+      <field name="name">stock.picking.form.vit.ts</field>
+      <field name="model">stock.picking</field>
+      <field name="inherit_id" ref="stock.view_picking_form"/>
+      <field name="arch" type="xml">
+        <!-- TS Out -> TS In: TS In dibuat otomatis saat TS Out Done. Smart button hanya untuk group TS In Creator -->
+        <xpath expr="//div[@name='button_box']" position="inside">
+            <field name="vit_ts_is_ts_out" invisible="1"/>
+            <button name="vit_ts_action_view_ts_in" type="object" class="oe_stat_button" icon="fa-truck"
+                    groups="vit_ts_transfer.group_ts_in_creator"
+                    invisible="not vit_ts_is_ts_out or vit_ts_in_count == 0">
+                <field name="vit_ts_in_count" widget="statinfo" string="TS In"/>
+            </button>
+        </xpath>
+        <!-- target_location asli (kolom kanan) disembunyikan di TS Out, karena sudah ada di kolom kiri
+             sebagai Destination Warehouse. Dokumen lain tidak berubah. -->
+        <xpath expr="(//field[@name='target_location'])[1]" position="attributes">
+            <attribute name="invisible">picking_type_code not in ['outgoing', 'internal'] or vit_ts_is_ts_out</attribute>
+        </xpath>
+        <!-- Kolom kiri: Source & Destination Warehouse menggantikan posisi Source & Destination Location
+             pada TS Out / TS In. Field lokasi aslinya disembunyikan untuk dua tipe itu saja
+             (dipindah ke tab Additional Info, group Location Information). -->
+        <xpath expr="//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']" position="after">
+            <field name="vit_ts_source_warehouse_id"
+                   options="{'no_create': True, 'no_quick_create': True}"
+                   invisible="not vit_ts_is_ts_out"
+                   readonly="state in ['done', 'cancel']"/>
+            <field name="vit_ts_source_warehouse"
+                   invisible="not vit_ts_is_ts_in"
+                   readonly="state in ['done', 'cancel']"/>
+            <!-- Destination Warehouse (relasi gudang) hanya tampil di TS In; di TS Out diganti
+                 target_location yang labelnya "Destination Warehouse". -->
+            <!-- Di TS Out field ini tidak ditampilkan, tapi tetap ada di form (invisible) dan diisi
+                 otomatis dari target_location; dipakai alur TS In dan penomoran. force_save supaya
+                 nilai dari onchange ikut tersimpan. -->
+            <field name="vit_ts_warehouse_dest_id"
+                   options="{'no_create': True, 'no_quick_create': True}"
+                   invisible="not vit_ts_is_ts_in"
+                   readonly="1" force_save="1"/>
+            <field name="target_location" string="Destination Warehouse"
+                   options="{'no_create': True, 'no_quick_create': True}"
+                   invisible="not vit_ts_is_ts_out"
+                   required="vit_ts_is_ts_out"
+                   readonly="state in ['assigned', 'done']"/>
+        </xpath>
+        <xpath expr="//field[@name='location_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+            <attribute name="invisible">picking_type_code == 'incoming' or vit_ts_is_ts_out or vit_ts_is_ts_in</attribute>
+        </xpath>
+        <xpath expr="//field[@name='location_dest_id'][@groups='stock.group_stock_multi_locations']" position="attributes">
+            <attribute name="invisible">picking_type_code == 'outgoing' or vit_ts_is_ts_out or vit_ts_is_ts_in</attribute>
+        </xpath>
+        <xpath expr="//field[@name='origin']" position="after">
+            <field name="vit_ts_is_ts_in" invisible="1"/>
+            <field name="vit_ts_transfer_out_ref"
+                   invisible="not vit_ts_is_ts_in"
+                   readonly="state in ['done', 'cancel']"/>
+            <field name="vit_ts_transfer_type_id"
+                   options="{'no_quick_create': True}"
+                   invisible="not vit_ts_is_ts_out and not vit_ts_is_ts_in"
+                   readonly="state in ['assigned', 'done']"/>
+        </xpath>
+        <!-- Tab Additional Info: Source & Destination Location TS Out / TS In, di group sendiri
+             tepat di bawah group Other Information. Dokumen lain tidak berubah. -->
+        <xpath expr="//page[@name='extra']//group[@name='other_infos']" position="after">
+            <group string="Location Information" name="vit_ts_location_infos"
+                   invisible="not vit_ts_is_ts_out and not vit_ts_is_ts_in">
+                <field name="location_id" options="{'no_create': True}"
+                       groups="stock.group_stock_multi_locations"
+                       readonly="state in ['assigned', 'done', 'cancel']"/>
+                <field name="location_dest_id" options="{'no_create': True}"
+                       groups="stock.group_stock_multi_locations"
+                       readonly="state in ['assigned', 'done', 'cancel']"/>
+            </group>
+        </xpath>
+        <!-- Scan barcode: hanya TS Out, di atas daftar produk (tab Operations) -->
+        <xpath expr="//page[@name='operations']/field[@name='move_ids_without_package']" position="before">
+          <group invisible="not vit_ts_is_ts_out">
+            <field name="vit_ts_scan_barcode" placeholder="Scan barcode produk di sini..."
+                   readonly="state in ['assigned', 'done', 'cancel']"/>
+          </group>
+        </xpath>
+        <!-- Dokumen TS In: Source Document bawaan disembunyikan, diganti TS Out Reference -->
+        <xpath expr="//field[@name='origin']" position="attributes">
+          <attribute name="invisible">vit_ts_is_ts_in</attribute>
+        </xpath>
+      </field>
+    </record>
+  </data>
+</odoo>

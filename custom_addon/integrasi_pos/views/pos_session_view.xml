@@ -21,6 +21,8 @@
       <field name="inherit_id" ref="point_of_sale.view_pos_session_form"/>
       <field name="arch" type="xml">
         <xpath expr="//field[@name='config_id']" position="after">
+            <field name="is_updated"/>
+            <field name="name_session_pos"/>
             <field name="id_mc"/>
             <field name="vit_edit_start_balance" invisible="state == 'opened'"/>
             <field name="vit_edit_end_balance" invisible="state == 'opened'"/>

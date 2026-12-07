@@ -13,6 +13,9 @@
         
         <!-- Tambahkan field custom setelah category_id -->
         <xpath expr="//field[@name='category_id']" position="after">
+            <field name="customer_code" readonly="1"/>
+            <field name="vit_customer_group"/>
+            <field name="is_integrated" readonly="1"/>
             <field name="is_store"/>
             <field name="id_mc" readonly="1"/>
         </xpath>

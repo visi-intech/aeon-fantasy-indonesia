@@ -28,6 +28,10 @@
                             <label for="receipt_phone" class="col-lg-4 o_light_label"/>
                             <field name="receipt_phone" placeholder="Kosong = telp company"/>
                         </div>
+                        <div class="row mt8">
+                            <label for="vit_receipt_footer" class="col-lg-4 o_light_label"/>
+                            <field name="vit_receipt_footer" placeholder="Contoh: Terima kasih atas kunjungan Anda"/>
+                        </div>
                     </div>
                 </setting>
             </xpath>

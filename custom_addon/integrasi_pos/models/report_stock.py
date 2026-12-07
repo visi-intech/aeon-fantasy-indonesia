@@ -4,7 +4,8 @@ from collections import defaultdict
 from odoo.exceptions import UserError, AccessError
 
 class WizardGenerateStockLedger(models.TransientModel):
-    _inherit = 'wizard.generate.stock.ledger'
+    _name = 'wizard.generate.stock.ledger'
+    _description = 'Wizard to Generate Stock Ledger Report'
 
     @api.model
     def default_get(self, fields):
@@ -19,13 +20,24 @@ class WizardGenerateStockLedger(models.TransientModel):
             'res_model': 'balance.stock',
             'view_mode': 'tree',
             'target': 'current',
-            'search_view_id': self.env.ref('dev_pos.view_balance_stock_search').id,
+            'search_view_id': self.env.ref('integrasi_pos.view_balance_stock_search').id,
             'context': {},
         }
 
 class ReportStockAkhir(models.Model):
-    _inherit = 'balance.stock'
+    _name = 'balance.stock'
+    _description = 'Report Stock Akhir Real'
 
+    numbering = fields.Char(string="Nomor", tracking=True)
+    date_stock = fields.Datetime(string='Date', tracking=True)
+    reference = fields.Char(string='Reference', tracking=True)
+    product_id = fields.Many2one('product.product', string='Product', tracking=True)
+    location_id = fields.Many2one('stock.location', string="From", tracking=True)
+    location_dest_id = fields.Many2one('stock.location', string="To", tracking=True)
+    stock_in = fields.Float(string="Stock In", tracking=True, digits=(16,3))
+    stock_out = fields.Float(string="Stock Out", tracking=True, digits=(16,3))
+    stock_akhir = fields.Float(string="Stock Akhir", tracking=True, digits=(16,3))
+    
     def get_report_stock_akhir(self):
         cr = self.env.cr
 

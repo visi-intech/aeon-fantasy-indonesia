@@ -8,6 +8,7 @@ _logger = logging.getLogger(__name__)
 class LoyaltyCard(models.Model):
     _inherit = 'loyalty.card'
 
+    is_integrated = fields.Boolean(string="User created", default=False, readonly=True, tracking=True)
     history_ids = fields.One2many(comodel_name='loyalty.history', inverse_name='card_id', readonly=True)
 
     @api.model_create_multi

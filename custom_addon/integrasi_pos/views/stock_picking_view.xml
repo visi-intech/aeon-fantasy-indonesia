@@ -10,9 +10,12 @@
         <!-- Integrated, Updated, Transaction ID: tab Additional Info, group Other Information,
              setelah Procurement Group -->
         <xpath expr="//page[@name='extra']//group[@name='other_infos']/field[@name='group_id']" position="after">
+            <field name="is_integrated"/>
             <field name="is_updated"/>
+            <field name="vit_trxid"/>
         </xpath>
         <xpath expr="//field[@name='origin']" position="after">
+            <field name="target_location" readonly="state in ['assigned', 'done']"/>
             <field name="targets"/>
         </xpath>
         <xpath expr="//field[@name='target_location']" position="attributes">

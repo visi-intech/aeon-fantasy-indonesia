@@ -6,6 +6,8 @@ from datetime import datetime
 class LoyaltyProgramInherit(models.Model):
     _inherit = 'loyalty.program'
 
+    is_integrated = fields.Boolean(string="Integrated", default=False)
+    vit_trxid = fields.Char(string="Transaction ID", default=False)
     id_mc = fields.Char(string="ID MC", default=False)
     is_member = fields.Boolean(string="Is Member?", default=False)
     # PERBAIKAN: Hapus multiple=True dan gunakan Char untuk menyimpan multiple values
@@ -30,6 +32,9 @@ class LoyaltyProgramInherit(models.Model):
         string="Allowed Members",
         help="Only these members can access this loyalty program."
     )
+    schedule_ids = fields.One2many('loyalty.program.schedule','program_id',string='Schedules')
+    member_ids = fields.One2many('loyalty.member','member_program_id',string='Members')
+    vit_konversi_poin = fields.Float(string="Konversi untuk Penukaran Point 1 Point =")
 
     def _export_for_loyalty_pos(self):
         return {
@@ -42,7 +47,11 @@ class LoyaltyProgramInherit(models.Model):
         }
 
 class LoyaltyMember(models.Model):
-    _inherit = 'loyalty.member'
+    _name = 'loyalty.member'
+    _description = 'Loyalty Member'
+
+    member_program_id = fields.Many2one('loyalty.program', string='Loyalty Program', required=True, ondelete='cascade')
+    member_pos = fields.Many2one('res.partner.category',string="Member")
 
     def _export_for_loyalty_pos(self):
         return {
@@ -79,8 +88,25 @@ class LoyaltyMember(models.Model):
         )
         return res
 
+    
 class LoyaltyProgramSchedule(models.Model):
-    _inherit = 'loyalty.program.schedule'
+    _name = 'loyalty.program.schedule'
+    _description = 'Loyalty Program Schedule'
+
+    program_id = fields.Many2one('loyalty.program', string='Loyalty Program', required=True, ondelete='cascade')
+
+    days = fields.Selection([
+        ('monday', 'Monday'),
+        ('tuesday', 'Tuesday'), 
+        ('wednesday', 'Wednesday'),
+        ('thursday', 'Thursday'),
+        ('friday', 'Friday'),
+        ('saturday', 'Saturday'),
+        ('sunday', 'Sunday'),
+    ], string='Day')
+
+    time_start = fields.Float(string="Time Start")
+    time_end = fields.Float(string="Time End")
 
     def _export_for_loyalty_pos(self):
         return {

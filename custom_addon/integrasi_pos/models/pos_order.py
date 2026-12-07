@@ -12,9 +12,49 @@ _logger = logging.getLogger(__name__)
 class POSIntegration(models.Model):
     _inherit = 'pos.order'
 
+    vit_trxid = fields.Char(string='Transaction ID', tracking=True)
+    is_integrated = fields.Boolean(string="Integrated", default=False, readonly=True, tracking=True)
     id_mc = fields.Char(string="ID MC", tracking=True)
+    vit_pos_store = fields.Char(
+        string='POS Store Location',
+        readonly=True,
+        help='Location source from delivery picking (complete name)'
+    )
 
     is_printed = fields.Boolean(string="Printed", default=False, readonly=True, tracking=True)
+
+    def _vit_label_sender(self):
+        """Pengirim: alamat gudang store (dari operation type POS), kalau kosong pakai perusahaan."""
+        self.ensure_one()
+        warehouse = self.config_id.picking_type_id.warehouse_id
+        return warehouse.partner_id or self.company_id.partner_id
+
+    def _vit_label_recipient(self):
+        """Penerima: alamat pengiriman customer kalau ada, selain itu customer itu sendiri."""
+        self.ensure_one()
+        partner = self.partner_id
+        if not partner:
+            return partner
+        delivery_id = partner.address_get(['delivery']).get('delivery')
+        return self.env['res.partner'].browse(delivery_id) if delivery_id else partner
+
+    def _vit_label_phone(self, partner):
+        if not partner:
+            return ''
+        return (partner.mobile or partner.phone
+                or partner.parent_id.mobile or partner.parent_id.phone or '')
+
+    def _vit_label_address(self, partner):
+        if not partner:
+            return ''
+        parts = [
+            partner.street, partner.street2, partner.city,
+            partner.state_id.name, partner.zip, partner.country_id.name,
+        ]
+        return ', '.join(p.strip() for p in parts if p and p.strip())
+
+    def action_print_shipping_label(self):
+        return self.env.ref('integrasi_pos.action_report_pos_shipping_label').report_action(self)
 
     def _create_order_picking(self):
         """

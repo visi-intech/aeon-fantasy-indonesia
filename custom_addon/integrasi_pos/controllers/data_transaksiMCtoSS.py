@@ -1410,9 +1410,6 @@ class DataTransaksiMCtoSS:
                     self.set_log_ss.create_log_note_failed(record, 'TS Out/TS In', message, write_date)
 
                 target_location = record.get('target_location')
-                # target_location bisa Char atau Many2one ([id, nama]); 'targets' di Store berupa teks
-                if isinstance(target_location, (list, tuple)):
-                    target_location = target_location[1] if len(target_location) > 1 else False
 
                 ts_in_transfer_data = {
                     # 'name': record.get('name', False) + ' - ' + datetime.now(pytz.timezone('Asia/Jakarta')).strftime("%Y-%m-%d %H:%M:%S"),

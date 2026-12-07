@@ -4,8 +4,13 @@ from datetime import datetime, timedelta
 from odoo.exceptions import ValidationError
 
 class BarcodeConfig(models.Model):
-    _inherit = 'barcode.config'
+    _name = "barcode.config"
+    _description = "Barcode Config"
 
+    digit_awal = fields.Integer(string="Jumlah Digit Satuan")
+    digit_akhir = fields.Integer(string="Jumlah Digit Decimal")
+    prefix_timbangan = fields.Char(string="Prefix Timbangan")
+    panjang_barcode = fields.Integer(string="Panjang Barcode")
     multiple_barcode_activate = fields.Boolean(string="Multiple Barcode Activation")
 
     @api.model

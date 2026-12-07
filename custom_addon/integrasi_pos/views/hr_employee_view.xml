@@ -9,6 +9,21 @@
       <field name="arch" type="xml">
         <xpath expr="//field[@name='coach_id']" position="after">
             <field name="id_mc"/>
+            <field name="is_integrated"/>
+        </xpath>
+        <xpath expr="//page[@name='hr_settings']" position="after" >
+            <page string="Access Right" name="access_right" groups="base.group_erp_manager">
+                <group>
+                    <group>
+                        <!-- <field name="disable_payment"/> -->
+                        <field name="is_cashier"/>
+                        <field name="is_pic"/>
+                        <field name="is_sales"/>
+                        <field name="vit_employee_code"/>
+                        <!-- <field name="pin_code"/> -->
+                    </group>
+                </group>
+            </page>
         </xpath>
         <!-- <xpath expr="//page[@name='hr_settings']" position="after">
             <page string="Access Right" name="access_right" groups="base.group_erp_manager">

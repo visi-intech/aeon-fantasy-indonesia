@@ -1,4 +1,4 @@
-// Warna brand (tema MC = hijau, sama dengan dev_pos/static/src/css/theme_custom.css).
+// Warna brand (tema Store = biru, sama dengan integrasi_pos/static/src/css/theme_custom.css).
 //
 // File ini dimuat SEBELUM web/static/src/scss/primary_variables.scss (lihat __manifest__.py,
 // direktif "before"). Di file Odoo semua variabel brand memakai "!default", jadi kalau sudah
@@ -6,8 +6,8 @@
 // $o-input-border-required, $o-navbar-background, $o-navbar-border-bottom, ...) ikut
 // memakai warna ini. Kalau baru ditimpa SESUDAH file Odoo, turunannya tetap ungu.
 //
-// Tema AFI: hijau segar #16a34a (sebelumnya #8dc63f). Instance AFI memakai tema hijau saja.
-$vit-brand-color: #16a34a;
+// Untuk MC: ganti $vit-brand-color jadi #8dc63f (hijau).
+$vit-brand-color: #2596be;
 
 $o-community-color: $vit-brand-color;
 $o-brand-odoo: $vit-brand-color;

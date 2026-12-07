@@ -2,16 +2,40 @@
 from odoo import fields, models, api
 from odoo.exceptions import UserError, ValidationError
 from datetime import datetime, time
+from dateutil.relativedelta import relativedelta
 from pytz import UTC
 from pytz import timezone
 import logging
 _logger = logging.getLogger(__name__)
 
 class EndShiftSession(models.Model):
-    _inherit = 'end.shift'
+    _name = 'end.shift'
+    _rec_name = 'doc_num'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
+    _description = "End Shift Session per Cashier"
 
-    vit_notes = fields.Text(required=False)  # dev_pos: required=True; validasi dilakukan di action_finish
+    doc_num = fields.Char(string='Shift Number', tracking=True, readonly=True, copy=False)
+    cashier_id = fields.Many2one('hr.employee', string='Cashier', tracking=True, required=True)
+    session_id = fields.Many2one('pos.session', string='Session', tracking=True, required=True)
+    start_date = fields.Datetime(string='Start Date', tracking=True)
+    end_date = fields.Datetime(string='End Date', tracking=True)
+    is_integrated = fields.Boolean(string='Integrated', default=False, tracking=True)
+    
+    modal = fields.Float(string="Modal", tracking=True, default=0.0, help="Modal awal untuk shift ini")
+    
+    state = fields.Selection([
+        ('opened', 'Opened'),
+        ('in_progress', 'In Progress'),
+        ('closed', 'Closed'),
+        ('finished', 'Finished')
+    ], string='Status', default='opened', required=True, copy=False, tracking=True)
 
+    line_ids = fields.One2many('end.shift.line', 'end_shift_id', string='Shift Lines')
+
+    pos_order_count = fields.Integer(string='POS Orders', compute='_compute_pos_order_count', store=False)
+    
+    vit_notes = fields.Text(string="Notes", tracking=True)
+    
     @api.model
     def check_unclosed_shifts(self, session_id):
         unclosed_shifts = self.search([
@@ -54,25 +78,45 @@ class EndShiftSession(models.Model):
             'context': {'create': False}
         }
     
+    END_SHIFT_SEQUENCE_CODE = 'end.shift.sequence'
+
+    @api.model
+    def _vit_next_doc_num(self, session):
+        """Nomor End Shift dari ir.sequence 'End Shift Number' (default S + kode gudang + YYYYMM + 00001).
+        Kode gudang = warehouse dari operation type POS session."""
+        pos_config = session.config_id
+        warehouse = pos_config.picking_type_id.warehouse_id
+        wh_code = (warehouse.code or '').strip() or \
+            ''.join(e for e in (pos_config.name or 'UNKNOWN') if e.isalnum()).upper()
+
+        company = session.company_id or self.env.company
+        sequence = self.env['ir.sequence'].sudo().search(
+            [('code', '=', self.END_SHIFT_SEQUENCE_CODE), ('company_id', 'in', [company.id, False])],
+            order='company_id', limit=1)
+        if not sequence:
+            raise UserError("Sequence 'End Shift Number' (kode %s) tidak ditemukan. "
+                            "Buat ulang di Settings > Technical > Sequences." % self.END_SHIFT_SEQUENCE_CODE)
+
+        today = fields.Date.context_today(self)
+        if sequence.use_date_range:
+            # Range per bulan -> nomor urut mulai lagi dari 1 setiap bulan
+            DateRange = self.env['ir.sequence.date_range'].sudo()
+            if not DateRange.search([('sequence_id', '=', sequence.id),
+                                     ('date_from', '<=', today), ('date_to', '>=', today)], limit=1):
+                month_start = today.replace(day=1)
+                DateRange.create({
+                    'sequence_id': sequence.id,
+                    'date_from': month_start,
+                    'date_to': month_start + relativedelta(months=1, days=-1),
+                    'number_next': 1,
+                })
+        return sequence.with_context(vit_wh_code=wh_code).next_by_id(sequence_date=today)
+
     @api.model
     def create(self, vals):
-        sequence_code = 'end.shift.doc.num'
-        doc_num_seq = self.env['ir.sequence'].next_by_code(sequence_code)
-
-        session = self.env['pos.session'].browse(vals.get('session_id'))
-        pos_config = session.config_id
-
-        pos_name = pos_config.name if pos_config else 'UNKNOWN'
-
-        pos_code = ''.join(e for e in pos_name if e.isalnum()).upper()
-
-        user_tz = timezone(self.env.user.tz or 'UTC')
-
-        current_datetime = datetime.now(user_tz)
-        date_str = current_datetime.strftime("%Y%m%d")
-        time_str = current_datetime.strftime("%H%M%S")
-
-        vals['doc_num'] = f"{pos_code}/{date_str}/{time_str}/{doc_num_seq}"
+        if not vals.get('doc_num'):
+            session = self.env['pos.session'].browse(vals.get('session_id'))
+            vals['doc_num'] = self._vit_next_doc_num(session)
 
         vals['state'] = 'opened'
 
@@ -192,17 +236,44 @@ class EndShiftSession(models.Model):
                 cashier_logs.write({'state': 'closed'})
 
 class EndShiftSessionLine(models.Model):
-    _inherit = 'end.shift.line'
+    _name = 'end.shift.line'
+    _description = "End Shift Line Session per Cashier"
 
+    end_shift_id = fields.Many2one('end.shift', string='End Shift Session', required=True, ondelete='cascade')
+    payment_date = fields.Datetime(string='Date', tracking=True)
+    payment_method_id = fields.Many2one('pos.payment.method', string="Payment Method", tracking=True, required=True)
+    
+    # ✅ FIXED: Hapus store=True agar tidak ter-trigger computed field saat write
+    amount = fields.Float(string="Amount", tracking=True, default=0.0)
+    
     temp_amount = fields.Float(string="Temp Amount", default=0.0)
-
-    expected_amount = fields.Float(compute='_compute_expected_amount', store=True)
-
+    
+    expected_amount = fields.Float(
+        string="Expected Amount", 
+        compute='_compute_expected_amount', 
+        store=True, 
+        tracking=True
+    )
+    
+    amount_difference = fields.Float(
+        string="Amount Difference", 
+        compute='_compute_amount_difference', 
+        store=True, 
+        tracking=True
+    )
+    
     session_state = fields.Char(
         string='Session State',
         compute='_compute_session_state',
         store=False
     )
+
+    state = fields.Selection([
+        ('opened', 'Opened'),
+        ('in_progress', 'In Progress'),
+        ('closed', 'Closed'),
+        ('finished', 'Finished')
+    ], string='Status', default='opened', required=True, copy=False, tracking=True)
 
     @api.depends('end_shift_id.session_id.state')
     def _compute_session_state(self):
