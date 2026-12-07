@@ -74,6 +74,9 @@
         # 'views/printer_list_view.xml',
     ],
     'assets': {
+        'web.assets_frontend': [
+            'integrasi_pos/static/src/css/login_page.css',
+        ],
         'point_of_sale._assets_pos': [
             'integrasi_pos/static/src/xml/button_end_screen_shift.xml',
             'integrasi_pos/static/src/xml/pop_up_succes.xml',
