@@ -13,6 +13,7 @@
     'data': [
         'security/ir.model.access.csv',
         'views/res_partner_view.xml',
+        'views/login_page.xml',
         'views/log_note_view.xml',
         'views/log_menu.xml',
         'views/stock_picking_view.xml',
