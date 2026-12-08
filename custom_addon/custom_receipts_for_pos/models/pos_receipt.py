@@ -35,3 +35,43 @@ class PosReceipt(models.Model):
     name = fields.Char(string='Name', help='Name of the pos receipt')
     design_receipt = fields.Text(string='Receipt XML',
                                  help='Add your customised receipts for pos')
+
+    # Template bawaan modul (data XML noupdate): xml id -> file data
+    _VIT_DEFAULT_TEMPLATE_FILES = {
+        'pos_receipt_posvit_default': 'data/pos_receipt_posvit_data.xml',
+        'pos_receipt_design1': 'data/pos_receipt_design1_data.xml',
+        'pos_receipt_design2_demo': 'data/pos_receipt_design2_data.xml',
+    }
+
+    is_vit_default_template = fields.Boolean(compute='_compute_is_vit_default_template')
+
+    def _vit_default_xmlid_name(self):
+        self.ensure_one()
+        data = self.env['ir.model.data'].sudo().search([
+            ('model', '=', self._name), ('res_id', '=', self.id),
+            ('module', '=', 'custom_receipts_for_pos')], limit=1)
+        return data.name if data.name in self._VIT_DEFAULT_TEMPLATE_FILES else False
+
+    def _compute_is_vit_default_template(self):
+        for rec in self:
+            rec.is_vit_default_template = bool(rec.id and rec._vit_default_xmlid_name())
+
+    def action_vit_load_default_template(self):
+        """Isi Receipt XML dengan versi terbaru dari file data modul.
+        Record template memakai noupdate, jadi upgrade modul tidak mengubah isinya;
+        tombol ini cara menerapkan template terbaru secara sengaja (isi lama ditimpa)."""
+        from lxml import etree
+        from odoo.tools import file_open
+        from odoo.exceptions import UserError
+        for rec in self:
+            name = rec._vit_default_xmlid_name()
+            if not name:
+                raise UserError("'%s' bukan template bawaan modul, tidak ada versi default." % rec.name)
+            path = 'custom_receipts_for_pos/' + self._VIT_DEFAULT_TEMPLATE_FILES[name]
+            with file_open(path, 'rb') as f:
+                tree = etree.parse(f)
+            node = tree.xpath("//record[@id=$rid]/field[@name='design_receipt']", rid=name)
+            if not node or not (node[0].text or '').strip():
+                raise UserError("Template default '%s' tidak ditemukan di %s." % (name, path))
+            rec.design_receipt = node[0].text
+        return True

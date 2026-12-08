@@ -55,7 +55,8 @@ patch(ProductsWidget.prototype, {
         if (this.searchWord !== "") {
             list = db.search_product_in_category(0, this.searchWord);
         } else {
-            return [];
+            // tanpa kata kunci: tampilkan semua produk (dulu dikosongkan, kasir harus mencari dulu)
+            list = db.get_product_by_category(0);
         }
 
         list = list.filter((product) => !this.getProductListToNotDisplay().includes(product.id));

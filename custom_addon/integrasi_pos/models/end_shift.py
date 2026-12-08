@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from odoo import fields, models, api
 from odoo.exceptions import UserError, ValidationError
+from odoo.tools.misc import formatLang
 from datetime import datetime, time
 from dateutil.relativedelta import relativedelta
 from pytz import UTC
@@ -35,6 +36,26 @@ class EndShiftSession(models.Model):
     pos_order_count = fields.Integer(string='POS Orders', compute='_compute_pos_order_count', store=False)
     
     vit_notes = fields.Text(string="Notes", tracking=True)
+
+    # ---------- helper untuk report PDF End Shift (reports/report_end_shift.xml) ----------
+    def _vit_report_store(self):
+        """Kode & nama store dari gudang operation type POS session."""
+        self.ensure_one()
+        config = self.session_id.config_id
+        warehouse = config.picking_type_id.warehouse_id
+        return {
+            'code': (warehouse.code or '').strip(),
+            'name': warehouse.name or config.name or '-',
+        }
+
+    def _vit_report_doc_num(self):
+        self.ensure_one()
+        return self.doc_num or '-'
+
+    def _vit_fmt_amount(self, amount):
+        """Nominal dengan pemisah ribuan sesuai bahasa user, desimal mengikuti mata uang perusahaan."""
+        currency = (self.session_id.currency_id if self else False) or self.env.company.currency_id
+        return formatLang(self.env, amount or 0.0, digits=currency.decimal_places)
     
     @api.model
     def check_unclosed_shifts(self, session_id):

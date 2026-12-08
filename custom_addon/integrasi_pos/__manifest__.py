@@ -53,6 +53,7 @@
         'views/loyalty_card_view.xml',
         'views/pos_cashier_log_view.xml',
         'views/end_shift_view.xml',
+        'reports/report_end_shift.xml',
         'views/account_account_view.xml',
         'views/pos_config_views_image.xml',
         'views/account_move_view.xml',

@@ -3,14 +3,14 @@
 /**
  * Popup pilih reward (promo / voucher) setelah kasir menambah produk (klik atau scan barcode).
  *
- * Hanya untuk reward diskon dengan Discount Applicability = "Order" (diskon seluruh order).
- * Reward lain (specific / cheapest / free product) tidak diubah.
+ * Berlaku untuk semua reward diskon: Discount Applicability "Order", "Specific Products"
+ * dan "Cheapest Product". Reward free product tetap mengikuti perilaku bawaan Odoo.
  *
  * Aktif kalau setting "Reward Popup on Add Product" (pos.vit_reward_popup_on_add) dicentang.
  * Kalau tidak dicentang, tidak ada perubahan perilaku sama sekali.
  *
  * Cara kerja:
- *  1. Reward diskon "order" TIDAK lagi di-auto-claim oleh _updateRewards (difilter di
+ *  1. Reward diskon TIDAK lagi di-auto-claim oleh _updateRewards (difilter di
  *     getClaimableRewards saat auto=true), supaya kasir yang memilih.
  *  2. Setelah produk benar-benar masuk, order ditandai "perlu prompt" lalu _updateRewards
  *     dijalankan. Di hook _updateRewardLines (dipanggil setelah poin program terhitung)
@@ -33,11 +33,13 @@ import { _t } from "@web/core/l10n/translation";
 const PROMPT_WINDOW_MS = 8000;
 const MAX_PROMPT_ROUNDS = 3;
 
-function isOrderDiscountReward(reward) {
+const POPUP_APPLICABILITY = ["order", "specific", "cheapest"];
+
+function isPopupDiscountReward(reward) {
     return (
         !!reward &&
         reward.reward_type === "discount" &&
-        reward.discount_applicability === "order" &&
+        POPUP_APPLICABILITY.includes(reward.discount_applicability) &&
         // ewallet itu pembayaran dari saldo, tetap diterapkan otomatis seperti bawaan Odoo
         reward.program_id?.program_type !== "ewallet"
     );
@@ -88,9 +90,9 @@ patch(Order.prototype, {
     getClaimableRewards(coupon_id = false, program_id = false, auto = false) {
         const result = super.getClaimableRewards(...arguments);
         if (auto && this._vitRewardPopupEnabled()) {
-            // auto=true hanya dipakai _updateRewards untuk auto-claim: sisihkan diskon "order"
-            // supaya dipilih kasir lewat popup.
-            return result.filter(({ reward }) => !isOrderDiscountReward(reward));
+            // auto=true hanya dipakai _updateRewards untuk auto-claim: sisihkan reward diskon
+            // (order / specific / cheapest) supaya dipilih kasir lewat popup.
+            return result.filter(({ reward }) => !isPopupDiscountReward(reward));
         }
         return result;
     },
@@ -115,8 +117,11 @@ patch(Order.prototype, {
         const candidates = [];
         for (const candidate of this.getClaimableRewards()) {
             const { reward, coupon_id } = candidate;
-            if (!isOrderDiscountReward(reward)) {
+            if (!isPopupDiscountReward(reward)) {
                 continue;
+            }
+            if (!this._vitRewardHasTarget(reward)) {
+                continue; // mis. diskon specific tapi produk yang didiskon belum ada di order
             }
             if (applied.has(reward.id) || this.disabledRewards?.has(reward.id)) {
                 continue;
@@ -129,6 +134,34 @@ patch(Order.prototype, {
             candidates.push(candidate);
         }
         return candidates;
+    },
+
+    /** Ada baris yang bisa didiskon oleh reward ini? */
+    _vitRewardHasTarget(reward) {
+        const regularLines = this.orderlines.filter(
+            (line) => !line.is_reward_line && line.get_quantity() > 0
+        );
+        if (!regularLines.length) {
+            return false;
+        }
+        if (reward.discount_applicability === "specific") {
+            const products = reward.all_discount_product_ids;
+            if (!products || typeof products.has !== "function") {
+                return true; // data tidak lengkap: biarkan _applyReward yang memutuskan
+            }
+            return regularLines.some((line) => products.has(line.get_product().id));
+        }
+        return true;
+    },
+
+    _vitApplicabilityLabel(reward) {
+        return (
+            {
+                order: _t("Diskon order"),
+                specific: _t("Diskon produk tertentu"),
+                cheapest: _t("Diskon produk termurah"),
+            }[reward.discount_applicability] || ""
+        );
     },
 
     _vitRewardKey(candidates) {
@@ -176,7 +209,9 @@ patch(Order.prototype, {
         const list = candidates.map((candidate) => ({
             id: `${candidate.coupon_id}:${candidate.reward.id}`,
             label: candidate.reward.description,
-            description: candidate.reward.program_id?.name || "",
+            description: [candidate.reward.program_id?.name, this._vitApplicabilityLabel(candidate.reward)]
+                .filter(Boolean)
+                .join(" - "),
             item: candidate,
         }));
         const { confirmed, payload } = await this.env.services.popup.add(SelectionPopup, {
