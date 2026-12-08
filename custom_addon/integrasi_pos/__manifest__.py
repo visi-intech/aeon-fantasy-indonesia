@@ -12,6 +12,7 @@
     'depends': ['web', 'base', 'sale', 'stock', 'point_of_sale', 'account', 'loyalty', 'sale_loyalty', 'purchase', 'mail', 'mrp', 'stock_no_negative', 'pos_discount', 'pos_hr', 'contacts'],
     'data': [
         'security/ir.model.access.csv',
+        'views/export_sap_invoice_wizard_view.xml',
         'views/res_partner_view.xml',
         'views/login_page.xml',
         'views/log_note_view.xml',

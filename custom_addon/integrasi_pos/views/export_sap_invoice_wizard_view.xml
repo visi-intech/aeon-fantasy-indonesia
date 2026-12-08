@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_export_sap_invoice_wizard_form" model="ir.ui.view">
+        <field name="name">vit.export.sap.invoice.wizard.form</field>
+        <field name="model">vit.export.sap.invoice.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export Invoice SAP">
+                <group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                    <group>
+                        <field name="group_mode" widget="radio"/>
+                        <field name="pos_only"/>
+                        <field name="journal_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    </group>
+                </group>
+                <div class="alert alert-info small mb-0" role="alert">
+                    <ul class="mb-0 ps-3">
+                        <li>Addon Uploader SAP membuat 1 AR Invoice per <b>Warehouse + Tanggal</b>, dan key yang
+                            sudah berhasil tidak bisa di-upload lagi. Export setelah semua sesi POS hari itu
+                            ditutup dan seluruh invoice-nya sudah posted.</li>
+                        <li>Produk dengan nama mengandung "VOUCHER" akan dibuat SAP sebagai AR Invoice tipe Service.</li>
+                        <li>VatGroup = nama pajak. CostingCode 1-5 = analytic distribution; atur kolomnya di
+                            Accounting &gt; Configuration &gt; Analytic Plans (field "Kolom SAP").
+                            CostingCode4 (Store) wajib terisi.</li>
+                    </ul>
+                </div>
+                <footer>
+                    <button name="action_export" string="Export Excel" type="object" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_export_sap_invoice_wizard" model="ir.actions.act_window">
+        <field name="name">Export Invoice SAP</field>
+        <field name="res_model">vit.export.sap.invoice.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem id="menu_export_sap_invoice"
+              name="Export Invoice SAP"
+              parent="point_of_sale.menu_point_rep"
+              action="action_export_sap_invoice_wizard"
+              sequence="90"/>
+
+    <!-- Analytic Plan: kolom CostingCode SAP -->
+    <record id="view_account_analytic_plan_form_sap" model="ir.ui.view">
+        <field name="name">account.analytic.plan.form.sap</field>
+        <field name="model">account.analytic.plan</field>
+        <field name="inherit_id" ref="analytic.account_analytic_plan_form_view"/>
+        <field name="arch" type="xml">
+            <field name="parent_id" position="after">
+                <field name="vit_sap_costing_dim" invisible="parent_id"/>
+            </field>
+        </field>
+    </record>
+</odoo>

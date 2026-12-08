@@ -24,3 +24,4 @@ access_wizard_generate_stock_ledger,access_wizard.generate.stock.ledger,model_wi
 access_end_shift_line_pin_wizard,access_end.shift.line.pin.wizard,model_end_shift_line_pin_wizard,base.group_user,1,1,1,1
 access_customer_group,access_customer.group,model_customer_group,base.group_user,1,1,1,1
 access_vit_merchandise_category,access_vit.merchandise.category,model_vit_merchandise_category,base.group_user,1,1,1,1
+access_vit_export_sap_invoice_wizard_user,access_vit_export_sap_invoice_wizard_user,model_vit_export_sap_invoice_wizard,point_of_sale.group_pos_user,1,1,1,1
