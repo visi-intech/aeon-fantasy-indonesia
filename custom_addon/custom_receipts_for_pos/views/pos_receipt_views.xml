@@ -6,6 +6,13 @@
         <field name="model">pos.receipt</field>
         <field name="arch" type="xml">
             <form string="Receipt Designs">
+                <header>
+                    <field name="is_vit_default_template" invisible="1"/>
+                    <button name="action_vit_load_default_template" type="object"
+                            string="Muat Template Default" class="btn-secondary"
+                            invisible="not is_vit_default_template"
+                            confirm="Isi Receipt XML akan DIGANTI dengan template default terbaru dari modul. Perubahan manual di template ini akan hilang. Lanjutkan?"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>

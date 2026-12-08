@@ -89,14 +89,8 @@
         </div>
         <div style="margin-bottom: 0.6mm;">
             <span style="display:inline-block; width:40%;">Print Date:</span>
-            <span style="font-weight:800;">
-                <t t-if="props.receipt.date">
-                    <t t-esc="props.receipt.date.toString().includes('/') ? (props.receipt.date.toString().split(' ')[0].split('/')[2] + '-' + props.receipt.date.toString().split(' ')[0].split('/')[1].padStart(2, '0') + '-' + props.receipt.date.toString().split(' ')[0].split('/')[0].padStart(2, '0') + ' ' + props.receipt.date.toString().split(' ')[1]) : props.receipt.date"/>
-                </t>
-                <t t-else="">
-                    <t t-esc="props.order.validation_date.toString().includes('/') ? (props.order.validation_date.toString().split(' ')[0].split('/')[2] + '-' + props.order.validation_date.toString().split(' ')[0].split('/')[1].padStart(2, '0') + '-' + props.order.validation_date.toString().split(' ')[0].split('/')[0].padStart(2, '0') + ' ' + props.order.validation_date.toString().split(' ')[1]) : props.order.validation_date"/>
-                </t>
-            </span>
+            <!-- Waktu cetak = sekarang, format YYYY-MM-DD HH:MM:SS (tidak tergantung locale browser) -->
+            <span style="font-weight:800;"><t t-esc="new Date().toLocaleString('sv-SE')"/></span>
         </div>
         <div style="margin-bottom: 0.6mm;">
             <span style="display:inline-block; width:40%;">Cashier:</span>
@@ -259,11 +253,10 @@
         </div>
     </t>
 
-    <!-- Footer - LEFT ALIGNED (prioritas: Footer Struk per POS > footer bawaan > alamat company) -->
-    <div style="font-size:6pt; font-weight:700; text-align:left; border-top:1px solid black; margin-top:1mm; padding-top:1mm; line-height:1.3;">
+    <!-- Footer - CENTER (prioritas: Footer Struk per POS > footer bawaan > alamat company) -->
+    <div style="font-size:6pt; font-weight:700; text-align:center; border-top:1px solid black; margin-top:1mm; padding-top:1mm; line-height:1.3;">
         <t t-if="props.pos.config.vit_receipt_footer">
-            <t t-foreach="props.pos.config.vit_receipt_footer.split('
-')" t-as="footLine" t-key="'foot_' + footLine_index">
+            <t t-foreach="props.pos.config.vit_receipt_footer.split('\n')" t-as="footLine" t-key="'foot_' + footLine_index">
                 <div><t t-esc="footLine"/></div>
             </t>
         </t>
