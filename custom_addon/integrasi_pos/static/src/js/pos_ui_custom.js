@@ -13,8 +13,10 @@ patch(ProductScreen.prototype, {
         super.setup(...arguments);
         this.notification = useService("pos_notification");
         
-        // Setup mobile pane state
-        if (!this.pos.mobile_pane) {
+        // Setup mobile pane state.
+        // Odoo bawaan mengisi mobile_pane = "right"/"left"; layout kustom ini memakai
+        // 'control' / 'products' / 'order', jadi nilai lain diganti ke 'products'.
+        if (!['control', 'products', 'order'].includes(this.pos.mobile_pane)) {
             this.pos.mobile_pane = 'products'; // default to products view
         }
         
