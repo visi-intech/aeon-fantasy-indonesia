@@ -56,6 +56,30 @@ class PosReceipt(models.Model):
         for rec in self:
             rec.is_vit_default_template = bool(rec.id and rec._vit_default_xmlid_name())
 
+    # Label "Copy Receipt" -> "Copy Receipt (n)" (n = vit_reprint_count dari integrasi_pos).
+    _VIT_COPY_LABEL_OLD = (
+        '<span style="font-size:7pt; font-weight:900;">Copy Receipt</span>'
+    )
+    _VIT_COPY_LABEL_NEW = (
+        '<t t-if="props.data.reprint_count">'
+        '<span style="font-size:7pt; font-weight:900;">Copy Receipt (<t t-esc="props.data.reprint_count"/>)</span>'
+        '</t><t t-else="">'
+        '<span style="font-size:7pt; font-weight:900;">Copy Receipt</span>'
+        '</t>'
+    )
+
+    @api.model
+    def _vit_patch_copy_receipt_label(self):
+        """Dijalankan setiap install/upgrade (data/pos_receipt_patch.xml). Template memakai
+        noupdate, jadi hanya potongan label Copy Receipt yang diganti; isi lain tidak disentuh.
+        Template yang sudah memakai reprint_count dilewati."""
+        for rec in self.sudo().search([('design_receipt', 'like', 'Copy Receipt')]):
+            text = rec.design_receipt or ''
+            if 'reprint_count' in text or text.count(self._VIT_COPY_LABEL_OLD) != 1:
+                continue
+            rec.design_receipt = text.replace(self._VIT_COPY_LABEL_OLD, self._VIT_COPY_LABEL_NEW)
+        return True
+
     def action_vit_load_default_template(self):
         """Isi Receipt XML dengan versi terbaru dari file data modul.
         Record template memakai noupdate, jadi upgrade modul tidak mengubah isinya;

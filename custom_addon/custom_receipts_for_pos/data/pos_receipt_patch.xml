@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Jalan setiap install/upgrade: label "Copy Receipt" di template yang sudah ada
+         (noupdate) diganti "Copy Receipt (n)". Lihat pos.receipt._vit_patch_copy_receipt_label -->
+    <function model="pos.receipt" name="_vit_patch_copy_receipt_label"/>
+</odoo>

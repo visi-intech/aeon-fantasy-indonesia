@@ -64,6 +64,8 @@ patch(Order.prototype, {
         const result = super.export_for_printing();
 
         result.is_printed = this.is_printed || false;
+        // Copy Receipt (n): diisi layar Reprint Receipt (reprint_printing_invoice.js)
+        result.reprint_count = this.vit_reprint_count || 0;
         
         // Ensure semua orderlines memiliki originalUnitPrice
         result.orderlines = result.orderlines.map(line => {

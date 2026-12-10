@@ -22,6 +22,23 @@ class POSIntegration(models.Model):
     )
 
     is_printed = fields.Boolean(string="Printed", default=False, readonly=True, tracking=True)
+    vit_reprint_count = fields.Integer(
+        string="Reprint Count", default=0, readonly=True, copy=False,
+        help="Berapa kali layar Reprint Receipt di POS dibuka untuk order ini (Copy Receipt (n)).")
+
+    @api.model
+    def vit_increment_reprint_count(self, pos_reference):
+        """Dipanggil POS setiap layar Reprint Receipt dibuka. Return jumlah copy terbaru,
+        atau False kalau order belum ada di server (mis. masih offline)."""
+        order = self.sudo().search([('pos_reference', '=', pos_reference)], limit=1)
+        if not order:
+            return False
+        self.env.cr.execute(
+            "UPDATE pos_order SET vit_reprint_count = COALESCE(vit_reprint_count, 0) + 1 "
+            "WHERE id = %s RETURNING vit_reprint_count", (order.id,))
+        count = self.env.cr.fetchone()[0]
+        order.invalidate_recordset(['vit_reprint_count'])
+        return count
 
     def _vit_label_sender(self):
         """Pengirim: alamat gudang store (dari operation type POS), kalau kosong pakai perusahaan."""

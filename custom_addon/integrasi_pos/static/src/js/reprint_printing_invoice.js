@@ -5,6 +5,7 @@ import { ReprintReceiptScreen } from "@point_of_sale/app/screens/receipt_screen/
 import { useService } from "@web/core/utils/hooks";
 import { ErrorPopup } from "@point_of_sale/app/errors/popups/error_popup";
 import { OrderReceipt } from "@point_of_sale/app/screens/receipt_screen/receipt/order_receipt";
+import { onWillStart } from "@odoo/owl";
 
 // ========== HELPER FUNCTIONS ==========
 
@@ -55,6 +56,25 @@ patch(ReprintReceiptScreen.prototype, {
         this.popup = useService("popup");
         this.notification = useService("notification");
         this._rendererService = useService("renderer");
+        // Setiap layar Reprint dibuka = 1 copy: Copy Receipt (1), (2), ...
+        // Ditunggu sebelum render pertama supaya struk di layar langsung memakai nomor baru.
+        onWillStart(() => this._vitIncrementReprintCount());
+    },
+
+    async _vitIncrementReprintCount() {
+        const order = this.props?.order;
+        if (!order) {
+            return;
+        }
+        let count = false;
+        try {
+            count = await this.orm.call("pos.order", "vit_increment_reprint_count", [order.name]);
+        } catch (error) {
+            console.warn("Gagal menaikkan reprint count di server:", error);
+        }
+        // order belum ada di server / offline: hitung lokal saja
+        order.vit_reprint_count = count || (order.vit_reprint_count || 0) + 1;
+        order.is_printed = true;
     },
 
     /**

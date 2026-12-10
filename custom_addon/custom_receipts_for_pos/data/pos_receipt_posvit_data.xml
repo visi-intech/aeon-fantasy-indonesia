@@ -99,7 +99,10 @@
 
         <!-- ✅ Receipt Type - RIGHT ALIGNED (no border) -->
         <div style="margin-top: 1mm; text-align: right;">
-            <t t-if="props.order.is_printed or props.data.is_printed">
+            <t t-if="props.data.reprint_count">
+                <span style="font-size:7pt; font-weight:900;">Copy Receipt (<t t-esc="props.data.reprint_count"/>)</span>
+            </t>
+            <t t-elif="props.order.is_printed or props.data.is_printed">
                 <span style="font-size:7pt; font-weight:900;">Copy Receipt</span>
             </t>
             <t t-else="">

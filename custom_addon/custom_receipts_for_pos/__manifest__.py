@@ -39,6 +39,7 @@
         'data/pos_receipt_design1_data.xml',
         'data/pos_receipt_design2_data.xml',
         'data/pos_receipt_posvit_data.xml',
+        'data/pos_receipt_patch.xml',
         'views/pos_receipt_views.xml',
         'views/pos_config_views.xml'
     ],
