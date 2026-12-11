@@ -45,11 +45,10 @@ class ResConfigSettings(models.TransientModel):
     )
 
     vit_reward_popup_on_add = fields.Boolean(
-        "Reward Popup on Add Product",
+        "Reward Manual",
         config_parameter="pos.vit_reward_popup_on_add",
-        help="Setelah kasir menambah produk (klik / scan), tampilkan popup pilih promo / voucher "
-             "untuk reward diskon dengan Discount Applicability = Order. Diskon tersebut tidak lagi "
-             "diterapkan otomatis, kasir yang memilih.",
+        help="Reward diskon (Order / Specific / Cheapest) tidak diterapkan otomatis. "
+             "Kasir memilih sendiri lewat tombol Reward di POS (tanpa popup).",
     )
 
     # Barcode scanner configuration fields
