@@ -84,6 +84,15 @@ patch(ProductScreen.prototype, {
     }
 });
 
+// Nilai error Excel yang kadang ikut ter-import ke barcode / internal reference (mis. "#N/A"
+// dari VLOOKUP yang gagal). Diperlakukan sebagai kosong supaya tidak tampil di keranjang/struk.
+const EXCEL_ERROR_VALUES = new Set(["#N/A", "#REF!", "#VALUE!", "#NAME?", "#DIV/0!", "#NULL!", "#NUM!", "N/A"]);
+
+function cleanCode(value) {
+    const code = (value || "").toString().trim();
+    return code && !EXCEL_ERROR_VALUES.has(code.toUpperCase()) ? code : "";
+}
+
 // Patch untuk Orderline - nama produk dengan barcode/default_code dan format harga
 patch(Orderline.prototype, {
     
@@ -93,8 +102,8 @@ patch(Orderline.prototype, {
      */
     get_full_product_name() {
         const productName = this.full_product_name || this.product.display_name;
-        const barcode = this.product.barcode;
-        const defaultCode = this.product.default_code;
+        const barcode = cleanCode(this.product.barcode);
+        const defaultCode = cleanCode(this.product.default_code);
         
         // Prioritas: barcode -> default_code -> nama produk saja
         if (barcode) {
